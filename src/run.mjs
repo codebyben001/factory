@@ -1,6 +1,8 @@
+import { appendFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 export function runCommand(command, cwd, env = process.env) {
+  logCommand(command);
   const result = spawnSync(command, {
     cwd,
     env,
@@ -24,4 +26,10 @@ export function git(cwd, args) {
     stderr: (result.stderr ?? "").trim(),
     ok: (result.status ?? 1) === 0,
   };
+}
+
+function logCommand(command) {
+  const path = process.env.FACTORY_COMMAND_LOG;
+  if (!path) return;
+  appendFileSync(path, `${command}\n`);
 }

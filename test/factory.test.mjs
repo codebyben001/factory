@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,18 @@ const bundledFixture = JSON.parse(readFileSync(join(root, "fixtures/eval.json"),
 function stubDir() {
   const dir = mkdtempSync(join(tmpdir(), "factory-stub-"));
   writeFileSync(join(dir, "npx"), "#!/bin/sh\necho npx-called >&2\nexit 99\n");
-  writeFileSync(join(dir, "curl"), "#!/bin/sh\necho curl-stub\nexit 0\n");
+  writeFileSync(
+    join(dir, "curl"),
+    `#!/bin/sh
+log="\${FACTORY_COMMAND_LOG:-/dev/null}"
+printf 'curl %s\\n' "$*" >> "$log"
+if [ "\${FACTORY_CURL_FAIL:-}" = "1" ]; then
+  exit 1
+fi
+echo curl-stub
+exit 0
+`,
+  );
   chmodSync(join(dir, "npx"), 0o755);
   chmodSync(join(dir, "curl"), 0o755);
   return dir;
@@ -26,6 +37,7 @@ function testEnv(extra = {}) {
     ...process.env,
     PATH: `${stubs}:${process.env.PATH}`,
     npm_config_offline: "true",
+    FACTORY_COMMAND_LOG: extra.FACTORY_COMMAND_LOG ?? "",
     ...extra,
   };
 }
@@ -73,11 +85,28 @@ function passingFixture() {
   };
 }
 
-function runFactory(cwd, args) {
+function commandLog() {
+  const path = join(mkdtempSync(join(tmpdir(), "factory-log-")), "commands.log");
+  writeFileSync(path, "");
+  return path;
+}
+
+function readLog(path) {
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+function stagingCalls(log) {
+  return log
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("curl ") || line.includes("staging-deploy"));
+}
+
+function runFactory(cwd, args, extra = {}) {
   return spawnSync("node", [cli, ...args], {
     cwd,
     encoding: "utf8",
-    env: testEnv(),
+    env: testEnv(extra),
   });
 }
 
@@ -89,15 +118,26 @@ function readEval(dir) {
   return JSON.parse(readFileSync(join(dir, ".factory/eval.json"), "utf8"));
 }
 
+function writeDeployStub(dir, exitCode = 0) {
+  writeFileSync(
+    join(dir, "staging-deploy.sh"),
+    `#!/bin/sh\necho staging-deploy >> "\${FACTORY_COMMAND_LOG:-/dev/null}"\nexit ${exitCode}\n`,
+  );
+  chmodSync(join(dir, "staging-deploy.sh"), 0o755);
+}
+
 describe("factory core", () => {
   it("runs the day-1 proof path when staging is unavailable", () => {
     const dir = tempRepo();
-    const result = runFactory(dir, ["init"]);
+    const log = commandLog();
+    const result = runFactory(dir, ["init"], { FACTORY_COMMAND_LOG: log });
     assert.equal(result.status, 0);
     assert.match(result.stdout, /Review: passed/);
     assert.match(result.stdout, /Retained eval: passed/);
     assert.match(result.stdout, /TypeScript\/correctness: passed/);
     assert.match(result.stdout, /Staging: unavailable/);
+    assert.match(result.stdout, /Staging deploy ran: false/);
+    assert.match(result.stdout, /Staging retest ran: false/);
     assert.match(result.stdout, /No live model was scored/);
     assert.match(result.stdout, /A person approves production/);
     const proof = readProof(dir);
@@ -112,6 +152,7 @@ describe("factory core", () => {
     assert.equal(evalReport.selfCheck.source, "bundled");
     assert.equal(evalReport.selfCheck.invented, true);
     assert.equal(evalReport.ok, true);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
   });
 
   it("fails an empty git repo and keeps stdout, proof, eval, and exit aligned", () => {
@@ -324,21 +365,46 @@ describe("factory core", () => {
 
   it("refuses production as staging and never auto-deploys production", () => {
     const dir = tempRepo();
-    const created = runFactory(dir, ["init", "--staging-url", "https://codebyben.dev"]);
+    const log = commandLog();
+    runFactory(dir, ["init"]);
+    const before = readFileSync(join(dir, "factory.yaml"), "utf8");
+    const created = runFactory(
+      dir,
+      [
+        "stage",
+        "--authorize",
+        "--staging-url",
+        "https://codebyben.dev",
+        "--staging-deploy",
+        "./staging-deploy.sh",
+      ],
+      { FACTORY_COMMAND_LOG: log },
+    );
     assert.notEqual(created.status, 0);
+    assert.match(created.stdout, /Production cannot be used as staging/);
+    assert.equal(readFileSync(join(dir, "factory.yaml"), "utf8"), before);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+    const initProd = runFactory(dir, ["init", "--staging-url", "https://codebyben.dev"]);
+    assert.notEqual(initProd.status, 0);
     const blocked = runFactory(dir, ["production"]);
     assert.equal(blocked.status, 1);
     assert.match(blocked.stdout, /Factory does not merge or deploy production/);
   });
 
-  it("records a created staging URL and still stops before production", () => {
+  it("does not persist or deploy from init or prove", () => {
     const dir = tempRepo();
-    const result = runFactory(dir, ["init", "--staging-url", "https://staging.example.test"]);
-    assert.match(result.stdout, /Staging: created/);
-    assert.match(result.stdout, /A person approves production/);
-    const proof = readProof(dir);
-    assert.match(proof, /Staging: created/);
-    assert.match(proof, /https:\/\/staging.example.test/);
+    const log = commandLog();
+    writeDeployStub(dir);
+    const init = runFactory(dir, ["init"], { FACTORY_COMMAND_LOG: log });
+    assert.equal(init.status, 0);
+    const prove = runFactory(dir, ["prove"], { FACTORY_COMMAND_LOG: log });
+    assert.equal(prove.status, 0);
+    const yaml = readFileSync(join(dir, "factory.yaml"), "utf8");
+    assert.match(yaml, /target: ""/);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+    const rejected = runFactory(dir, ["init", "--staging-url", "https://staging.example.test"]);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /local evidence only/);
   });
 
   it("detects a preview staging hint without treating production deploy as staging", () => {
@@ -355,12 +421,141 @@ describe("factory core", () => {
         },
       }),
     );
-    const detected = runFactory(dir, ["detect"]);
-    assert.match(detected.stdout, /staging: found/);
+    const log = commandLog();
+    const detected = runFactory(dir, ["detect"], { FACTORY_COMMAND_LOG: log });
+    assert.equal(detected.status, 0);
+    assert.match(detected.stdout, /staging: detected/);
     assert.match(detected.stdout, /workers-preview/);
-    const init = runFactory(dir, ["init"]);
-    assert.match(init.stdout, /Factory does not run wrangler deploy/);
+    assert.equal(existsSync(join(dir, "factory.yaml")), false);
+    const init = runFactory(dir, ["init"], { FACTORY_COMMAND_LOG: log });
+    assert.equal(init.status, 0);
+    assert.match(init.stdout, /Staging: detected/);
+    assert.match(init.stdout, /Staging deploy ran: false/);
     assert.match(init.stdout, /A person approves production/);
+    const stage = runFactory(dir, ["stage"], {
+      FACTORY_COMMAND_LOG: log,
+      CLOUDFLARE_API_TOKEN: "ambient-token",
+    });
+    assert.notEqual(stage.status, 0);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+  });
+
+  it("refuses stage when proof failed", () => {
+    const dir = tempRepo({ fixture: { cases: [] } });
+    writeDeployStub(dir);
+    const log = commandLog();
+    const result = runFactory(
+      dir,
+      [
+        "stage",
+        "--authorize",
+        "--staging-url",
+        "https://staging.example.test",
+        "--staging-deploy",
+        "./staging-deploy.sh",
+      ],
+      { FACTORY_COMMAND_LOG: log },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /local proof did not pass/);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+    const yaml = readFileSync(join(dir, "factory.yaml"), "utf8");
+    assert.match(yaml, /target: ""/);
+  });
+
+  it("refuses stage without explicit authorization", () => {
+    const dir = tempRepo();
+    writeDeployStub(dir);
+    const log = commandLog();
+    runFactory(dir, ["init"]);
+    const before = readFileSync(join(dir, "factory.yaml"), "utf8");
+    const result = runFactory(
+      dir,
+      ["stage", "--staging-url", "https://staging.example.test", "--staging-deploy", "./staging-deploy.sh"],
+      { FACTORY_COMMAND_LOG: log, FACTORY_STAGING_TOKEN: "ambient-token" },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /explicit --authorize/);
+    assert.equal(readFileSync(join(dir, "factory.yaml"), "utf8"), before);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+  });
+
+  it("runs an authorized staging stub and retests the URL", () => {
+    const dir = tempRepo();
+    writeDeployStub(dir);
+    const log = commandLog();
+    const result = runFactory(
+      dir,
+      [
+        "stage",
+        "--authorize",
+        "--staging-url",
+        "https://staging.example.test",
+        "--staging-deploy",
+        "./staging-deploy.sh",
+      ],
+      { FACTORY_COMMAND_LOG: log },
+    );
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /Staging deploy ran: true/);
+    assert.match(result.stdout, /Staging retest ran: true/);
+    assert.match(result.stdout, /A person approves production/);
+    const proof = readProof(dir);
+    assert.match(proof, /Staging deploy ran: true/);
+    assert.match(proof, /Staging retest ran: true/);
+    assert.match(proof, /https:\/\/staging.example.test/);
+    const yaml = readFileSync(join(dir, "factory.yaml"), "utf8");
+    assert.match(yaml, /https:\/\/staging.example.test/);
+    assert.match(yaml, /human-after-staging/);
+    assert.match(yaml, /autoDeploy: false/);
+    const calls = stagingCalls(readLog(log));
+    assert.equal(calls.some((line) => line.includes("staging-deploy")), true);
+    assert.equal(calls.some((line) => line.startsWith("curl ")), true);
+  });
+
+  it("fails stage when the deploy stub fails", () => {
+    const dir = tempRepo();
+    writeDeployStub(dir, 1);
+    const log = commandLog();
+    const result = runFactory(
+      dir,
+      [
+        "stage",
+        "--authorize",
+        "--staging-url",
+        "https://staging.example.test",
+        "--staging-deploy",
+        "./staging-deploy.sh",
+      ],
+      { FACTORY_COMMAND_LOG: log },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /Staging deploy ran: true/);
+    assert.match(result.stdout, /Staging deploy failed/);
+    assert.match(result.stdout, /Staging retest ran: false/);
+    assert.equal(stagingCalls(readLog(log)).some((line) => line.startsWith("curl ")), false);
+  });
+
+  it("fails stage when the retest stub fails", () => {
+    const dir = tempRepo();
+    writeDeployStub(dir);
+    const log = commandLog();
+    const result = runFactory(
+      dir,
+      [
+        "stage",
+        "--authorize",
+        "--staging-url",
+        "https://staging.example.test",
+        "--staging-deploy",
+        "./staging-deploy.sh",
+      ],
+      { FACTORY_COMMAND_LOG: log, FACTORY_CURL_FAIL: "1" },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /Staging deploy ran: true/);
+    assert.match(result.stdout, /Staging retest ran: true/);
+    assert.match(result.stdout, /Staging retest failed/);
   });
 
   it("keeps invented eval fixtures scripted", () => {

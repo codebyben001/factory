@@ -23,11 +23,12 @@ Factory Core was just installed, or the start skill did not load.
 
 ## Run
 
-1. Confirm the factory CLI ran.
+1. Confirm the factory CLI ran. `init` collects local proof only.
 2. Tell the user to describe the change in ordinary language.
 3. Open the start skill.
 
 ## Stop
 
 - Do not invent credentials.
+- Do not treat detection, preview settings, or ambient secrets as staging consent.
 - Do not merge or deploy production.

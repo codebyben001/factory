@@ -21,9 +21,9 @@ git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/co
 
 `@codebyben/factory` is not published on npm. The CLI runs from https://github.com/codebyben001/factory.
 
-4. Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof.
-5. Detect staging. If it is missing, help set staging up. The user authorizes secrets. Do not invent credentials.
-6. If staging exists or was created, deploy staging only, retest, and write staging proof. Stop.
+4. Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof. `init` and `prove` collect that local evidence only.
+5. Detect staging. If it is missing, help set staging up. The user authorizes secrets. Do not invent credentials. Detection is not consent to deploy.
+6. Deploy staging only through `factory stage --authorize` after successful proof, with an approved non-production target and command. Then retest and write staging proof. Stop.
 7. If staging is still unavailable, keep the proof path mandatory. Do not use production as staging.
 8. Stop. A person approves production. Do not merge or deploy production.
 
@@ -31,7 +31,7 @@ git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/co
 
 - One restated request
 - Proof path results
-- Staging recorded as found, created, or unavailable
+- Staging recorded as detected, unavailable, or skipped
 - No live model was scored
 - Production waiting on a person
 

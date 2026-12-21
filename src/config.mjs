@@ -41,7 +41,16 @@ export function loadConfig(cwd) {
 }
 
 export function saveConfig(cwd, config) {
-  writeFileSync(configPath(cwd), stringifyYaml(config));
+  const next = {
+    ...config,
+    production: {
+      ...(config.production ?? {}),
+      policy: "human-after-staging",
+      autoDeploy: false,
+    },
+  };
+  writeFileSync(configPath(cwd), stringifyYaml(next));
+  return next;
 }
 
 export function ensureOutDir(cwd) {

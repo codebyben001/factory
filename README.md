@@ -16,7 +16,7 @@ git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/co
 
 `@codebyben/factory` is not published on npm. The CLI runs from this GitHub repository.
 
-Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof. If staging exists or is created, Factory deploys staging only and retests. A person approves production.
+Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof. `init` and `prove` collect local evidence only. They can detect staging configuration, and they skip deploy and retest. `detect` is read-only. Staging runs only through `factory stage` after a successful proof, explicit `--authorize`, and an approved non-production target and deploy command. Ambient secrets, preview settings, and script names are not consent. A person approves production.
 
 ## Local proof outcomes
 
@@ -27,5 +27,11 @@ Retained eval uses the configured project fixture. Empty, malformed, or explicit
 TypeScript/correctness prefers the project's declared typecheck, then the checkout's installed TypeScript compiler with `--noEmit`, then an applicable test script. Factory never fetches a missing executable such as npm `tsc`. If the required check cannot run, the result is incomplete, the missing tool is named, and the command exits nonzero.
 
 A failed or incomplete proof is still written to `.factory/pr-proof.md` and `.factory/eval.json`. Standard output, those files, and the exit code use the same passed, failed, or incomplete result. A valid local proof can succeed when staging is unavailable. `factory.yaml` keeps `policy: human-after-staging` and `autoDeploy: false`.
+
+## Staging outcomes
+
+`init`, `prove`, and `detect` report staging as detected or unavailable. Deploy and retest are recorded as skipped. Those commands never run a staging deploy or fetch a staging URL.
+
+`stage` validates the target and command before writing them to `factory.yaml`. It refuses a missing authorization, an ambiguous target, a production target, and a production-looking command. Deploy and retest each record whether they ran and whether they passed. No URL means no verified fetch. A failed deploy, or a missing or failed required retest, cannot produce a successful `stage` exit. Factory never claims that production was approved.
 
 The published catalog samples stay invented and scripted. No live model was scored.
