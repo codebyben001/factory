@@ -1,0 +1,16 @@
+name: factory
+proof:
+  review: true
+  eval: true
+  typecheck: true
+  prProof: true
+eval:
+  fixtures: fixtures/eval.json
+staging:
+  status: unavailable
+  kind: none
+  target: ""
+  deploy: ""
+production:
+  policy: human-after-staging
+  autoDeploy: false
