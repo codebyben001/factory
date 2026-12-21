@@ -1,0 +1,29 @@
+{
+  "name": "@codebyben/factory",
+  "version": "0.1.0",
+  "description": "Factory Core. Review, retained eval, TypeScript checks, PR proof, and staging. Production waits for a person.",
+  "type": "module",
+  "bin": {
+    "factory": "./bin/factory.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "fixtures",
+    "skills",
+    "install.sh",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codebyben001/factory.git"
+  },
+  "homepage": "https://codebyben.dev"
+}

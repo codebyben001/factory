@@ -1,0 +1,26 @@
+{
+  "name": "factory-retained-eval",
+  "invented": true,
+  "scripted": true,
+  "liveModelScored": false,
+  "cases": [
+    {
+      "id": "retain-pass",
+      "task": "keep-passing-case",
+      "baseline": "pass",
+      "candidate": "pass"
+    },
+    {
+      "id": "hold-regression",
+      "task": "hold-a-regression",
+      "baseline": "pass",
+      "candidate": "fail"
+    },
+    {
+      "id": "control-fail",
+      "task": "known-failing-control",
+      "baseline": "fail",
+      "candidate": "fail"
+    }
+  ]
+}
