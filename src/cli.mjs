@@ -89,14 +89,24 @@ function stage(cwd, flags) {
 
 function printReport(report, proofPath) {
   console.log("Factory Core");
-  console.log(`Review: ${report.review.ok ? "passed" : "failed"}`);
-  console.log(`Retained eval: ${report.eval.ok ? "passed" : "failed"}`);
-  console.log(`TypeScript/correctness: ${report.correctness.ok ? "passed" : "failed"}`);
+  console.log(`Review: ${label(report.review)}`);
+  console.log(`Retained eval: ${label(report.eval)}`);
+  console.log(`TypeScript/correctness: ${label(report.correctness)}`);
   console.log(`PR proof: ${proofPath}`);
+  if (report.eval.error) console.log(`Eval detail: ${report.eval.error}`);
+  if (report.correctness.detail) console.log(`Correctness: ${report.correctness.detail}`);
+  if (report.eval.source) console.log(`Eval evidence: ${report.eval.source}`);
+  if (report.eval.selfCheck) console.log(`Bundled self-check: ${label(report.eval.selfCheck)}`);
   console.log(`Staging: ${report.staging.status}`);
   console.log(`Staging deploy: ${report.deploy.detail}`);
   console.log(`Staging retest: ${report.retest.detail}`);
   console.log("No live model was scored.");
+}
+
+function label(item) {
+  if (!item) return "failed";
+  if (item.status) return item.status;
+  return item.ok ? "passed" : "failed";
 }
 
 function parseArgs(argv) {
