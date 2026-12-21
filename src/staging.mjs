@@ -75,7 +75,7 @@ export function detectStaging(cwd, config) {
     unique[0];
   const wranglerTarget = /wrangler\.(jsonc?|toml)$/.test(preferred.target);
   return {
-    status: config.staging?.status === "created" ? "created" : "found",
+    status: "detected",
     kind: wranglerTarget ? "workers-preview" : preferred.kind,
     target: preferred.target,
     matches: unique,
@@ -88,6 +88,7 @@ export function setupHelp(cwd) {
     "No staging target was found.",
     "Authorize your own secrets. Factory does not invent credentials.",
     "Do not use production as staging.",
+    "Staging runs only through factory stage after a successful proof, with --authorize, a non-production target, and an approved deploy command.",
   ];
   if (
     existsSync(join(cwd, "wrangler.jsonc")) ||
@@ -95,14 +96,14 @@ export function setupHelp(cwd) {
     existsSync(join(cwd, "catalog/wrangler.jsonc"))
   ) {
     lines.push(
-      "This repo looks like a Cloudflare Worker. Turn on preview URLs or name a staging Worker, then set CLOUDFLARE_API_TOKEN yourself.",
+      "This repo looks like a Cloudflare Worker. Preview settings are a detection hint only. They are not consent to deploy.",
     );
   }
   const pkg = readJson(join(cwd, "package.json"));
   if (pkg?.scripts) {
-    lines.push("Add a staging or preview script, or set staging.target in factory.yaml.");
+    lines.push("Name the staging URL and deploy command yourself. Script names are not authorization.");
   } else {
-    lines.push("Add factory.yaml with staging.target pointing at a non-production host.");
+    lines.push("Pass --staging-url and --staging-deploy, or set them in factory.yaml, then authorize stage.");
   }
   lines.push(
     "If staging still cannot be created, the proof path still runs. Production still waits for a person.",
@@ -110,58 +111,66 @@ export function setupHelp(cwd) {
   return lines.join("\n");
 }
 
-export function applyCreatedStaging(config, url) {
-  if (!url) return config;
-  if (looksLikeProduction(url)) {
-    throw new Error("Production cannot be used as staging.");
+export function validateStageRequest(config, options = {}) {
+  const target = String(options.stagingUrl || config.staging?.target || "").trim();
+  const deploy = String(options.stagingDeploy || config.staging?.deploy || "").trim();
+  const detectedTargets = uniqueTargets(options.matches ?? []);
+
+  if (!options.authorize) {
+    return refuse("Staging requires explicit --authorize for that target. Ambient secrets are not consent.");
   }
-  config.staging.status = "created";
-  config.staging.kind = "configured";
-  config.staging.target = url;
-  return config;
+  if (!target) {
+    if (detectedTargets.length > 1) {
+      return refuse("Staging target is ambiguous. Name one non-production URL.");
+    }
+    return refuse("Staging requires an approved non-production target.");
+  }
+  if (looksLikeProduction(target) || productionHints.some((pattern) => pattern.test(target))) {
+    return refuse("Production cannot be used as staging.");
+  }
+  if (!isUrl(target)) {
+    return refuse("Staging target must be a non-production URL.");
+  }
+  if (!deploy) {
+    return refuse("Staging requires an approved deploy command. Script names and preview settings are not a command.");
+  }
+  if (looksLikeProduction(deploy) || productionHints.some((pattern) => pattern.test(deploy))) {
+    return refuse("Refused a command that looks like production.");
+  }
+  return { ok: true, target, deploy, error: "" };
 }
 
-export function deployStaging(cwd, detection, config) {
-  if (detection.status !== "found" && detection.status !== "created") {
-    return {
+export function skippedStaging(detailDeploy, detailRetest) {
+  return {
+    deploy: {
       ran: false,
       ok: true,
-      detail: "Staging is unavailable. Staging deploy was skipped.",
-    };
-  }
+      detail: detailDeploy,
+    },
+    retest: {
+      ran: false,
+      ok: true,
+      detail: detailRetest,
+    },
+  };
+}
 
-  if (detection.kind === "workers-preview") {
-    return {
-      ran: false,
-      ok: true,
-      detail:
-        "Staging is the Worker preview. Factory does not run wrangler deploy, because that can publish production. Open the preview from the pull request after CI.",
-    };
-  }
-
-  const command = stagingCommand(detection, config);
-  if (!command) {
-    return {
-      ran: false,
-      ok: true,
-      detail: "Staging was found, but no staging deploy command is authorized yet.",
-    };
-  }
-  if (looksLikeProduction(command) || productionHints.some((pattern) => pattern.test(command))) {
-    return {
+export function blockedStaging(detail) {
+  return {
+    deploy: {
       ran: false,
       ok: false,
-      detail: "Refused a command that looks like production.",
-    };
-  }
-  if (!hasAuthorizedSecrets()) {
-    return {
+      detail,
+    },
+    retest: {
       ran: false,
-      ok: true,
-      detail:
-        "Staging deploy needs secrets you authorize. None were provided. Production was not used.",
-    };
-  }
+      ok: false,
+      detail: "Staging retest did not run.",
+    },
+  };
+}
+
+export function deployStaging(cwd, command) {
   const result = runCommand(command, cwd);
   return {
     ran: true,
@@ -172,56 +181,35 @@ export function deployStaging(cwd, detection, config) {
   };
 }
 
-export function retestStaging(cwd, detection, deploy) {
-  if (detection.status !== "found" && detection.status !== "created") {
-    return { ran: false, ok: true, detail: "Staging retest skipped." };
-  }
-  const url = process.env.FACTORY_STAGING_URL || (isUrl(detection.target) ? detection.target : "");
-  if (url) {
-    if (looksLikeProduction(url)) {
-      return { ran: false, ok: false, detail: "Refused to retest production as staging." };
-    }
-    const result = runCommand(`curl -fsSIL ${JSON.stringify(url)}`, cwd);
+export function retestStaging(cwd, target) {
+  if (!target || !isUrl(target)) {
     return {
-      ran: true,
-      ok: result.ok,
-      detail: result.ok ? `Staging retest opened ${url}` : `Staging retest failed for ${url}`,
+      ran: false,
+      ok: false,
+      detail: "No staging URL was set. No verified fetch ran.",
     };
   }
-  if (deploy.ran && deploy.ok) {
-    return {
-      ran: true,
-      ok: true,
-      detail: "Staging deploy finished. No staging URL was set for a fetch retest.",
-    };
+  if (looksLikeProduction(target)) {
+    return { ran: false, ok: false, detail: "Refused to retest production as staging." };
   }
+  const result = runCommand(`curl -fsSIL ${JSON.stringify(target)}`, cwd);
   return {
-    ran: false,
-    ok: true,
-    detail: "Staging retest waits for a staging URL. Production was not fetched as a stand-in.",
+    ran: true,
+    ok: result.ok,
+    detail: result.ok ? `Staging retest opened ${target}` : `Staging retest failed for ${target}`,
   };
 }
 
-function stagingCommand(detection, config) {
-  if (config.staging?.deploy) return String(config.staging.deploy);
-  if (detection.kind === "script") {
-    const name = detection.target;
-    if (name.includes(" ")) return name;
-    return `npm run ${name}`;
-  }
-  return "";
-}
-
-function hasAuthorizedSecrets() {
-  return Boolean(
-    process.env.FACTORY_STAGING_TOKEN ||
-    process.env.CLOUDFLARE_API_TOKEN ||
-    process.env.FACTORY_ALLOW_STAGING_DEPLOY === "1",
-  );
-}
-
-function looksLikeProduction(value) {
+export function looksLikeProduction(value) {
   return /production/i.test(value) || /https:\/\/codebyben\.dev\/?$/.test(value);
+}
+
+function refuse(error) {
+  return { ok: false, target: "", deploy: "", error };
+}
+
+function uniqueTargets(matches) {
+  return [...new Set(matches.map((item) => item.target).filter(Boolean))];
 }
 
 function isUrl(value) {
