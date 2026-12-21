@@ -12,9 +12,19 @@ To run the CLI from the repository you want to check:
 
 ```sh
 git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
+git -C "$HOME/.cache/codebyben-factory" remote get-url origin
+git -C "$HOME/.cache/codebyben-factory" rev-parse HEAD
 ```
 
-`@codebyben/factory` is not published on npm. The CLI runs from this GitHub repository.
+Inspect that clone before the first run. Reuse the same checkout only after origin and revision match. Do not fetch or advance it silently. Run the CLI only on an approved trusted project, and inspect that project's scripts first.
+
+```sh
+git -C "$HOME/.cache/codebyben-factory" remote get-url origin
+git -C "$HOME/.cache/codebyben-factory" rev-parse HEAD
+node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
+```
+
+`@codebyben/factory` is not published on npm. The CLI runs from this GitHub repository. The helper at `install.sh` stays available for inspection. Do not pipe a downloaded script into a shell.
 
 Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof. `init` and `prove` collect local evidence only. They can detect staging configuration, and they skip deploy and retest. `detect` is read-only. Staging runs only through `factory stage` after a successful proof, explicit `--authorize`, and an approved non-production target and deploy command. Ambient secrets, preview settings, and script names are not consent. A person approves production.
 
