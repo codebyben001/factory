@@ -1,12 +1,12 @@
 # Factory Core
 
-Install the Factory Core skills:
+Install the skills from the site stack:
 
 ```sh
-npx skills@latest add codebyben001/factory
+npx skills@latest add codebyben001/codebyben.dev
 ```
 
-Skills copy the start and setup instructions. They do not install the Factory Core CLI.
+Skills copy instructions. They do not install the Factory Core CLI. The standalone `skills/start` and `skills/setup` paths in this repository stay available. Review local skill customizations before switching a Factory skill origin to the site stack.
 
 To run the CLI from the repository you want to check:
 

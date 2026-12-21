@@ -5,13 +5,13 @@ description: Use once after Factory Core is installed. Confirm the CLI runs, the
 
 # Setup
 
-Install the Factory Core skills with this command if they are not already installed:
+Install the site stack with this command if the factory skill is not already installed:
 
 ```
-npx skills@latest add codebyben001/factory
+npx skills@latest add codebyben001/codebyben.dev
 ```
 
-Skills copy instructions. They do not install the CLI. From the repository being checked, run:
+Skills copy instructions. They do not install the CLI. This standalone path stays available. Review local skill customizations before switching origins. From the repository being checked, run:
 
 ```
 git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
