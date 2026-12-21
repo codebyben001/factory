@@ -12,7 +12,7 @@ Use this for an unstructured request about shipping, checking, reviewing, or ins
 ## Run
 
 1. Restate the request in one sentence.
-2. Install these skills with `npx skills@latest add codebyben001/factory` if they are not loaded. Skills copy instructions only. They do not install the Factory Core CLI.
+2. Install the site stack with `npx skills@latest add codebyben001/codebyben.dev` if the factory skill is not loaded. Skills copy instructions only. They do not install the Factory Core CLI. This standalone path stays available. Review local skill customizations before switching origins.
 3. From the repository being checked, run:
 
 ```
