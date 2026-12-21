@@ -1,6 +1,6 @@
 # Factory Core
 
-Run `node bin/factory.mjs init` from the repository being checked.
+Install the skills with `npx skills@latest add codebyben001/factory`. Skills do not install the CLI. From the repository being checked, run `git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init`.
 
 Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof. If staging exists or is created, deploy staging only and retest. A person approves production.
 

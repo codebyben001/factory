@@ -12,12 +12,20 @@ Use this for an unstructured request about shipping, checking, reviewing, or ins
 ## Run
 
 1. Restate the request in one sentence.
-2. From the repository being checked, run `npx --yes github:codebyben001/factory init`.
-3. Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof.
-4. Detect staging. If it is missing, help set staging up. The user authorizes secrets. Do not invent credentials.
-5. If staging exists or was created, deploy staging only, retest, and write staging proof. Stop.
-6. If staging is still unavailable, keep the proof path mandatory. Do not use production as staging.
-7. Stop. A person approves production. Do not merge or deploy production.
+2. Install these skills with `npx skills@latest add codebyben001/factory` if they are not loaded. Skills copy instructions only. They do not install the Factory Core CLI.
+3. From the repository being checked, run:
+
+```
+git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
+```
+
+`@codebyben/factory` is not published on npm. The CLI runs from https://github.com/codebyben001/factory.
+
+4. Day 1 always runs review, retained eval, TypeScript/correctness, and PR proof.
+5. Detect staging. If it is missing, help set staging up. The user authorizes secrets. Do not invent credentials.
+6. If staging exists or was created, deploy staging only, retest, and write staging proof. Stop.
+7. If staging is still unavailable, keep the proof path mandatory. Do not use production as staging.
+8. Stop. A person approves production. Do not merge or deploy production.
 
 ## Expect
 

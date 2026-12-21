@@ -5,10 +5,16 @@ description: Use once after Factory Core is installed. Confirm the CLI runs, the
 
 # Setup
 
-Install is not on npm yet. From the repository being checked, run:
+Install the Factory Core skills with this command if they are not already installed:
 
 ```
-npx --yes github:codebyben001/factory init
+npx skills@latest add codebyben001/factory
+```
+
+Skills copy instructions. They do not install the CLI. From the repository being checked, run:
+
+```
+git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
 ```
 
 ## When

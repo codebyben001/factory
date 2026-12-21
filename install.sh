@@ -15,7 +15,7 @@ if [ ! -f "$cli" ]; then
 fi
 
 if [ ! -f "$cli" ]; then
-  echo "Factory Core is not available from this checkout, and @codebyben/factory is not on npm." >&2
+  echo "Factory Core is not available from this checkout. Clone https://github.com/codebyben001/factory and run node bin/factory.mjs init." >&2
   exit 1
 fi
 
