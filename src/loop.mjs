@@ -34,9 +34,10 @@ export function runLoop(cwd, options = {}) {
 
   const deploy = deployStaging(cwd, staging, config);
   const retest = retestStaging(cwd, staging, deploy);
-  const proofOk = review.ok && evalReport.ok && correctness.ok;
+  const proofOk = Boolean(review.ok && evalReport.ok && correctness.ok);
   const report = {
     proofOk,
+    status: proofOk ? "passed" : incompleteStatus(review, evalReport, correctness),
     review,
     eval: evalReport,
     correctness,
@@ -51,4 +52,15 @@ export function runLoop(cwd, options = {}) {
   };
   const proofPath = writeProof(outDir, report);
   return { report, proofPath, outDir, config };
+}
+
+function incompleteStatus(review, evalReport, correctness) {
+  if (
+    review.status === "incomplete" ||
+    evalReport.status === "incomplete" ||
+    correctness.status === "incomplete"
+  ) {
+    return "incomplete";
+  }
+  return "failed";
 }

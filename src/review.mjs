@@ -15,16 +15,33 @@ export function reviewChange(cwd) {
   if (!inside.ok) {
     return {
       ok: false,
+      status: "failed",
       findings: ["This directory is not a git repository."],
       files: [],
+      coverage: emptyCoverage(),
       diffstat: "",
     };
   }
 
-  const files = changedFiles(cwd);
-  const diff = git(cwd, ["diff", "HEAD"]);
+  const head = git(cwd, ["rev-parse", "--verify", "HEAD"]);
+  const tracked = head.ok ? splitLines(git(cwd, ["diff", "--name-only", "HEAD"]).stdout) : [];
+  const untracked = splitLines(git(cwd, ["ls-files", "--others", "--exclude-standard"]).stdout);
+  const files = [...new Set([...tracked, ...untracked])];
+  const diff = head.ok ? git(cwd, ["diff", "HEAD"]) : { stdout: "" };
   const unstaged = git(cwd, ["diff"]);
-  const text = `${diff.stdout}\n${unstaged.stdout}`;
+  let text = `${diff.stdout}\n${unstaged.stdout}`;
+
+  const untrackedChecked = [];
+  const uncheckedUntracked = [];
+  for (const file of untracked) {
+    try {
+      text += `\n${readFileSync(join(cwd, file), "utf8")}`;
+      untrackedChecked.push(file);
+    } catch {
+      uncheckedUntracked.push(file);
+    }
+  }
+
   for (const pattern of secretPatterns) {
     if (pattern.test(text)) findings.push("The diff looks like it contains a secret. Remove it.");
   }
@@ -40,21 +57,36 @@ export function reviewChange(cwd) {
     }
   }
 
+  if (uncheckedUntracked.length) {
+    findings.push(
+      `Review coverage is missing for untracked files: ${uncheckedUntracked.join(", ")}`,
+    );
+  }
+
   if (files.length === 0)
     findings.push("No changed files were found. Review recorded the current tree.");
 
+  const blocked = findings.some(
+    (item) =>
+      item.includes("secret") || item.includes("production") || item.includes("coverage is missing"),
+  );
+
   return {
-    ok: !findings.some((item) => item.includes("secret") || item.includes("production")),
+    ok: !blocked,
+    status: blocked ? "failed" : "passed",
     findings,
     files,
-    diffstat: git(cwd, ["diff", "--stat", "HEAD"]).stdout,
+    coverage: {
+      trackedDiff: head.ok,
+      untrackedChecked,
+      uncheckedUntracked,
+    },
+    diffstat: head.ok ? git(cwd, ["diff", "--stat", "HEAD"]).stdout : "",
   };
 }
 
-function changedFiles(cwd) {
-  const tracked = git(cwd, ["diff", "--name-only", "HEAD"]);
-  const untracked = git(cwd, ["ls-files", "--others", "--exclude-standard"]);
-  return [...new Set([...splitLines(tracked.stdout), ...splitLines(untracked.stdout)])];
+function emptyCoverage() {
+  return { trackedDiff: false, untrackedChecked: [], uncheckedUntracked: [] };
 }
 
 function splitLines(text) {
