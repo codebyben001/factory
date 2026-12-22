@@ -11,7 +11,7 @@ Install the site stack with this command if the factory skill is not already ins
 npx skills@latest add codebyben001/codebyben.dev
 ```
 
-Skills copy instructions. They do not install the CLI. This standalone path stays available. Review local skill customizations before switching origins. From the repository being checked, run:
+Skills copy instructions. They do not install the CLI. This standalone path stays available. Review local skill customizations before switching origins. Use only an approved project. Run the clone portion before `&&` on its own. Verify the origin and revision, inspect the checkout and review the project's scripts. Then run the Node command from that project.
 
 ```
 git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init

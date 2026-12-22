@@ -10,13 +10,13 @@ Skills copy instructions. They do not install the Factory Core CLI. The standalo
 
 To run the CLI from the repository you want to check:
 
+The first line runs `init` as soon as the clone succeeds. Use a fresh destination. Run only the part before `&&` first. Check the origin and revision, inspect the clone and review the project's scripts. Then run the Node command from the approved project. Before reuse, confirm the origin and revision still match. Never update the checkout without approval.
+
 ```sh
 git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
 git -C "$HOME/.cache/codebyben-factory" remote get-url origin
 git -C "$HOME/.cache/codebyben-factory" rev-parse HEAD
 ```
-
-Inspect that clone before the first run. Reuse the same checkout only after origin and revision match. Do not fetch or advance it silently. Run the CLI only on an approved trusted project, and inspect that project's scripts first.
 
 ```sh
 git -C "$HOME/.cache/codebyben-factory" remote get-url origin

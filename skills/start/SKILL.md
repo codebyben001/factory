@@ -13,7 +13,7 @@ Use this for an unstructured request about shipping, checking, reviewing, or ins
 
 1. Restate the request in one sentence.
 2. Install the site stack with `npx skills@latest add codebyben001/codebyben.dev` if the factory skill is not loaded. Skills copy instructions only. They do not install the Factory Core CLI. This standalone path stays available. Review local skill customizations before switching origins.
-3. From the repository being checked, run:
+3. Use only an approved project. Run the clone portion before `&&` on its own. Verify the origin and revision, inspect the checkout and review the project's scripts. Then run the Node command from that project.
 
 ```
 git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
