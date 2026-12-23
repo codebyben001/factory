@@ -13,7 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: codebyben001/codebyben.dev
+          ref: b753841dcf170d7afb5012aadc4041ffefc998e5
+          path: site-candidate
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm test
+        env:
+          CODEBYBEN_SITE_CANDIDATE: ${{ github.workspace }}/site-candidate
