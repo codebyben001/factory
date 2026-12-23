@@ -1,34 +1,33 @@
 ---
 name: setup
-description: Use once after Factory Core is installed. Confirm the CLI runs, then point at start.
+description: Explicit legacy Factory setup guide. Use only when a person asks for the legacy Factory setup path.
+disable-model-invocation: true
 ---
 
 # Setup
 
-Install the site stack with this command if the factory skill is not already installed:
-
-```
-npx skills@latest add codebyben001/codebyben.dev
-```
-
-Skills copy instructions. They do not install the CLI. This standalone path stays available. Review local skill customizations before switching origins. Use only an approved project. Run the clone portion before `&&` on its own. Verify the origin and revision, inspect the checkout and review the project's scripts. Then run the Node command from that project.
-
-```
-git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
-```
+This compatibility guide runs only after an explicit legacy Factory request.
 
 ## When
 
-Factory Core was just installed, or the start skill did not load.
+Use this only when the person explicitly asks for the legacy Factory setup skill.
 
-## Run
+## Ordinary requests
 
-1. Confirm the factory CLI ran. `init` collects local proof only.
-2. Tell the user to describe the change in ordinary language.
-3. Open the start skill.
+Ordinary requests, including “Check this change and list what you could not verify.”, route to Verify in the CodeByBen skill from `codebyben001/codebyben.dev`.
+
+If that main skill is absent, give https://codebyben.dev/plugin and stop.
+
+Do not initialize, install, clone, or stage.
+
+## Explicit legacy request
+
+If the person explicitly asks for this legacy path, keep the work in this checkout. Point them to the local commands in README.md under Existing integrations. Do not clone another copy. Do not initialize unless they explicitly ask to run a local command from this checkout. Do not deploy.
 
 ## Stop
 
-- Do not invent credentials.
-- Do not treat detection, preview settings, or ambient secrets as staging consent.
-- Do not merge or deploy production.
+- Do not run Factory from a plain readiness request.
+- Do not install a CLI, provision a Worker, or run a checkout.
+- Do not merge, deploy, or publish.
+- Skills deliver instructions and bundled static resources.
+- Published samples are invented and scripted. No live model was scored. The invented migration stays BLOCK because its checkpoint is stale. A person decides production. Passing checks grant no release authority.

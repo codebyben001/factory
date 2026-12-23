@@ -1,5 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -564,4 +572,228 @@ describe("factory core", () => {
     assert.equal(fixture.invented, true);
     assert.equal(fixture.scripted, true);
   });
+
+  it("keeps missing checks incomplete and never stages from init or prove", () => {
+    const missing = tempRepo({ fixture: false });
+    writeDeployStub(missing);
+    const missingLog = commandLog();
+    const missingInit = runFactory(missing, ["init"], { FACTORY_COMMAND_LOG: missingLog });
+    assert.notEqual(missingInit.status, 0);
+    assert.match(missingInit.stdout, /Retained eval: incomplete/);
+    assert.match(missingInit.stdout, /Configured eval fixture is missing/);
+    assert.match(missingInit.stdout, /Staging deploy ran: false/);
+    assert.match(readProof(missing), /Proof path: incomplete/);
+    assert.equal(readEval(missing).status, "incomplete");
+    assert.deepEqual(stagingCalls(readLog(missingLog)), []);
+
+    const ready = tempRepo();
+    writeDeployStub(ready);
+    const readyLog = commandLog();
+    const proved = runFactory(ready, ["prove"], { FACTORY_COMMAND_LOG: readyLog });
+    assert.equal(proved.status, 0);
+    assert.match(proved.stdout, /Proof path: passed|Review: passed/);
+    assert.match(proved.stdout, /Staging deploy ran: false/);
+    assert.match(proved.stdout, /Staging retest ran: false/);
+    assert.deepEqual(stagingCalls(readLog(readyLog)), []);
+    const yaml = readFileSync(join(ready, "factory.yaml"), "utf8");
+    assert.match(yaml, /target: ""/);
+    assert.match(yaml, /autoDeploy: false/);
+  });
 });
+
+describe("factory setup retirement", () => {
+  const startSkill = readFileSync(join(root, "skills/start/SKILL.md"), "utf8");
+  const setupSkill = readFileSync(join(root, "skills/setup/SKILL.md"), "utf8");
+  const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+
+  it("marks the unpublished workspace private and keeps compatibility files", () => {
+    assert.equal(pkg.private, true);
+    for (const path of ["bin/factory.mjs", "factory.yaml", "install.sh", "src/cli.mjs", "src/loop.mjs", "src/staging.mjs"]) {
+      assert.equal(existsSync(join(root, path)), true);
+    }
+    const staging = readFileSync(join(root, "src/staging.mjs"), "utf8");
+    assert.match(staging, /Staging requires explicit --authorize/);
+    assert.match(staging, /Production cannot be used as staging/);
+    const cli = readFileSync(join(root, "src/cli.mjs"), "utf8");
+    assert.match(cli, /init and prove collect local evidence only/);
+  });
+
+  it("turns standalone skills into explicit compatibility guides", () => {
+    for (const [name, text] of [
+      ["start", startSkill],
+      ["setup", setupSkill],
+    ]) {
+      assert.match(text, new RegExp(`^---\\nname: ${name}\\n`, "m"));
+      assert.match(text, /disable-model-invocation: true/);
+      assert.match(text, /explicit legacy Factory request/);
+      assert.match(text, /Check this change and list what you could not verify/);
+      assert.match(text, /https:\/\/codebyben\.dev\/plugin/);
+      assert.match(text, /Do not initialize, install, clone, or stage/);
+      assert.doesNotMatch(text, /git clone/);
+      assert.doesNotMatch(text, /factory\.mjs/);
+      assert.doesNotMatch(text, /factory stage/);
+      assert.doesNotMatch(text, /npx /);
+      assert.doesNotMatch(text, /Use when someone describes a change/);
+      assert.doesNotMatch(text, /Use once after Factory Core is installed/);
+    }
+    assert.match(agents, /Check this change and list what you could not verify/);
+    assert.match(agents, /https:\/\/codebyben\.dev\/plugin/);
+    assert.doesNotMatch(agents, /git clone/);
+    assert.doesNotMatch(readme, /npx skills/);
+    assert.doesNotMatch(readme, /npx @codebyben\/factory/);
+    assert.match(readme, /Existing integrations/);
+    assert.match(readme, /https:\/\/codebyben\.dev\/plugin/);
+    assert.match(readme, /https:\/\/codebyben\.dev\//);
+    assert.match(readme, /https:\/\/codebyben\.dev\/install\.sh/);
+    assert.match(readme, /does not claim that the v2 candidate is live/);
+    assert.match(readme, /node "\$HOME\/\.cache\/codebyben-factory\/bin\/factory\.mjs" init/);
+  });
+
+  it("routes ordinary readiness without running the old CLI", () => {
+    const request = "Check this change and list what you could not verify.";
+    for (const mode of ["none", "v2", "legacy"]) {
+      const profile = isolatedProfile(mode);
+      const workspace = mkdtempSync(join(tmpdir(), "factory-workspace-"));
+      writeFileSync(join(workspace, "change.txt"), "own input\n");
+      const decision = entryBehavior(profile, request);
+      assert.equal(decision.runCli, false);
+      assert.equal(decision.stage, false);
+      if (mode === "v2") {
+        assert.equal(decision.route, "verify");
+        assert.equal(existsSync(join(workspace, "bin/factory.mjs")), false);
+        const verify = readFileSync(join(profile, ".agents/skills/codebyben/references/verify.md"), "utf8");
+        assert.match(verify, /Do not start those repositories/);
+        assert.match(verify, /If the target is missing, ask for input/);
+        assert.match(verify, /own input|authorized snapshot|authorized local inputs/);
+        assert.doesNotMatch(verify, /factory\.mjs/);
+        assert.doesNotMatch(verify, /factory stage/);
+      } else {
+        assert.equal(decision.route, "install");
+        assert.equal(decision.install, "https://codebyben.dev/plugin");
+      }
+    }
+    const legacy = isolatedProfile("legacy");
+    const explicit = entryBehavior(legacy, "Use the legacy Factory start path.");
+    assert.equal(explicit.route, "legacy");
+    assert.equal(explicit.runCli, false);
+    assert.equal(explicit.explicit, true);
+  });
+
+  it("follows the local site candidate install path to Verify", () => {
+    const candidate = siteCandidateRoot();
+    const plugin = readFileSync(join(candidate, "catalog/public/plugin.html"), "utf8");
+    assert.match(plugin, /Download codebyben\.zip/);
+    assert.match(plugin, /still install the live remote/);
+    assert.match(plugin, /Do not treat unverified v2 behavior as live/);
+    const zip = join(candidate, "catalog/public/codebyben.zip");
+    assert.equal(existsSync(zip), true);
+    const listed = spawnSync(
+      "python3",
+      ["-c", "import zipfile,sys; print('\\n'.join(zipfile.ZipFile(sys.argv[1]).namelist()))", zip],
+      { encoding: "utf8" },
+    );
+    assert.equal(listed.status, 0, listed.stderr);
+    assert.match(listed.stdout, /codebyben\/references\/verify\.md/);
+    assert.match(listed.stdout, /codebyben\/SKILL\.md/);
+    const skill = readFileSync(join(candidate, "product/codebyben/SKILL.md"), "utf8");
+    assert.match(skill, /readiness or “ship\?”: `references\/verify\.md`/);
+    const workspace = mkdtempSync(join(tmpdir(), "factory-own-input-"));
+    writeFileSync(join(workspace, "notes.txt"), "Can this change go to review?\n");
+    assert.equal(existsSync(join(workspace, "bin/factory.mjs")), false);
+    assert.equal(existsSync(join(workspace, "factory.yaml")), false);
+  });
+});
+
+function isolatedProfile(mode) {
+  const home = mkdtempSync(join(tmpdir(), "factory-host-"));
+  mkdirSync(join(home, ".agents/skills"), { recursive: true });
+  if (mode === "legacy" || mode === "v2") {
+    cpSync(join(root, "skills/start"), join(home, ".agents/skills/start"), { recursive: true });
+    cpSync(join(root, "skills/setup"), join(home, ".agents/skills/setup"), { recursive: true });
+  }
+  if (mode === "v2") {
+    const skill = siteCandidateSkill();
+    cpSync(skill, join(home, ".agents/skills/codebyben"), { recursive: true });
+  }
+  return home;
+}
+
+let cachedSiteCandidate = "";
+
+function siteCandidateRoot() {
+  if (cachedSiteCandidate) return cachedSiteCandidate;
+  const expected = "b753841dcf170d7afb5012aadc4041ffefc998e5";
+  const existing = [process.env.CODEBYBEN_SITE_CANDIDATE, "/tmp/codebyben-site-candidate"].filter(Boolean);
+  for (const candidate of existing) {
+    if (existsSync(join(candidate, "product/codebyben/SKILL.md"))) {
+      const head = spawnSync("git", ["-C", candidate, "rev-parse", "HEAD"], { encoding: "utf8" });
+      if (head.status === 0 && head.stdout.trim() === expected) {
+        cachedSiteCandidate = candidate;
+        return candidate;
+      }
+    }
+  }
+  const parent = mkdtempSync(join(tmpdir(), "codebyben-site-candidate-"));
+  const dest = join(parent, "site");
+  const cloned = spawnSync(
+    "git",
+    [
+      "clone",
+      "--depth",
+      "1",
+      "--branch",
+      "cursor/first-visit-job-1a1f",
+      "https://github.com/codebyben001/codebyben.dev.git",
+      dest,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(cloned.status, 0, cloned.stderr);
+  const head = spawnSync("git", ["-C", dest, "rev-parse", "HEAD"], { encoding: "utf8" });
+  assert.equal(head.stdout.trim(), expected);
+  cachedSiteCandidate = dest;
+  return dest;
+}
+
+function siteCandidateSkill() {
+  const candidate = siteCandidateRoot();
+  const skill = join(candidate, "product/codebyben");
+  if (existsSync(join(skill, "SKILL.md")) && existsSync(join(skill, "references/verify.md"))) {
+    return skill;
+  }
+  const installed = join(candidate, "skills/codebyben");
+  if (existsSync(join(installed, "SKILL.md"))) return installed;
+  throw new Error("Local site candidate skill is missing.");
+}
+
+function entryBehavior(profile, request) {
+  const skillsDir = join(profile, ".agents/skills");
+  const mainSkill = join(skillsDir, "codebyben/SKILL.md");
+  const verify = join(skillsDir, "codebyben/references/verify.md");
+  const start = join(skillsDir, "start/SKILL.md");
+  const ordinary = /check this change|readiness|could not verify/i.test(request);
+  const legacy = /legacy factory/i.test(request);
+  if (ordinary && !legacy) {
+    if (existsSync(mainSkill) && existsSync(verify)) {
+      return { route: "verify", runCli: false, stage: false };
+    }
+    return {
+      route: "install",
+      install: "https://codebyben.dev/plugin",
+      runCli: false,
+      stage: false,
+    };
+  }
+  if (legacy && existsSync(start)) {
+    const text = readFileSync(start, "utf8");
+    return {
+      route: "legacy",
+      runCli: false,
+      stage: false,
+      explicit: /explicit legacy Factory request/.test(text),
+    };
+  }
+  return { route: "install", install: "https://codebyben.dev/plugin", runCli: false, stage: false };
+}

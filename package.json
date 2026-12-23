@@ -1,6 +1,7 @@
 {
   "name": "@codebyben/factory",
   "version": "0.1.0",
+  "private": true,
   "description": "Factory Core. Review, retained eval, TypeScript checks, PR proof, and staging. Production waits for a person.",
   "type": "module",
   "bin": {
