@@ -4,7 +4,7 @@ The active product is one skill from `codebyben001/codebyben.dev`. For a new tas
 
 The public site is [https://codebyben.dev/](https://codebyben.dev/). Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker, or run a checkout. The new skill never starts this repository, uploads work here, or requires this checkout.
 
-Public marketplace commands still install the live remote until a separately approved release. This repository does not claim that the v2 candidate is live.
+New installs use CodeByBen 2.0.0. Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it. This repository does not claim that the v2 candidate is live.
 
 Source for this repository stays at [https://github.com/codebyben001/factory](https://github.com/codebyben001/factory).
 
