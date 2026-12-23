@@ -655,30 +655,52 @@ describe("factory setup retirement", () => {
     const request = "Check this change and list what you could not verify.";
     for (const mode of ["none", "v2", "legacy"]) {
       const profile = isolatedProfile(mode);
-      const workspace = mkdtempSync(join(tmpdir(), "factory-workspace-"));
-      writeFileSync(join(workspace, "change.txt"), "own input\n");
-      const decision = entryBehavior(profile, request);
-      assert.equal(decision.runCli, false);
-      assert.equal(decision.stage, false);
-      if (mode === "v2") {
-        assert.equal(decision.route, "verify");
+      for (const fixture of ["missing", "ready"]) {
+        const workspace = fixture === "missing" ? tempRepo({ fixture: false }) : tempRepo();
+        writeDeployStub(workspace);
+        writeFileSync(join(workspace, "own-input.txt"), "own input\n");
+        const log = commandLog();
+        if (fixture === "ready") {
+          const proved = runFactory(workspace, ["prove"], { FACTORY_COMMAND_LOG: log });
+          assert.equal(proved.status, 0);
+          assert.match(proved.stdout, /Staging deploy ran: false/);
+          writeFileSync(log, "");
+        }
+        const decision = followRequest(profile, request, workspace, log);
+        assert.equal(cliCalls(readLog(log)).length, 0);
+        assert.deepEqual(stagingCalls(readLog(log)), []);
         assert.equal(existsSync(join(workspace, "bin/factory.mjs")), false);
-        const verify = readFileSync(join(profile, ".agents/skills/codebyben/references/verify.md"), "utf8");
-        assert.match(verify, /Do not start those repositories/);
-        assert.match(verify, /If the target is missing, ask for input/);
-        assert.match(verify, /own input|authorized snapshot|authorized local inputs/);
-        assert.doesNotMatch(verify, /factory\.mjs/);
-        assert.doesNotMatch(verify, /factory stage/);
-      } else {
-        assert.equal(decision.route, "install");
-        assert.equal(decision.install, "https://codebyben.dev/plugin");
+        if (fixture === "missing") {
+          assert.equal(existsSync(join(workspace, ".factory")), false);
+          assert.equal(existsSync(join(workspace, "fixtures/eval.json")), false);
+        } else {
+          assert.equal(readEval(workspace).status, "passed");
+          assert.match(readProof(workspace), /Staging deploy ran: false/);
+        }
+        if (mode === "v2") {
+          assert.equal(decision.route, "verify");
+          const verify = readFileSync(join(profile, ".agents/skills/codebyben/references/verify.md"), "utf8");
+          assert.match(verify, /Do not start those repositories/);
+          assert.match(verify, /If the target is missing, ask for input/);
+          assert.match(verify, /own input|authorized snapshot|authorized local inputs/);
+          assert.doesNotMatch(verify, /factory\.mjs/);
+          assert.doesNotMatch(verify, /factory stage/);
+        } else {
+          assert.equal(decision.route, "install");
+          assert.equal(decision.install, "https://codebyben.dev/plugin");
+        }
       }
     }
     const legacy = isolatedProfile("legacy");
-    const explicit = entryBehavior(legacy, "Use the legacy Factory start path.");
+    const workspace = tempRepo();
+    writeDeployStub(workspace);
+    const log = commandLog();
+    const explicit = followRequest(legacy, "Use the legacy Factory start path.", workspace, log);
     assert.equal(explicit.route, "legacy");
-    assert.equal(explicit.runCli, false);
     assert.equal(explicit.explicit, true);
+    assert.equal(cliCalls(readLog(log)).length, 0);
+    assert.deepEqual(stagingCalls(readLog(log)), []);
+    assert.equal(existsSync(join(workspace, ".factory")), false);
   });
 
   it("follows the local site candidate install path to Verify", () => {
@@ -724,37 +746,11 @@ let cachedSiteCandidate = "";
 
 function siteCandidateRoot() {
   if (cachedSiteCandidate) return cachedSiteCandidate;
-  const expected = "b753841dcf170d7afb5012aadc4041ffefc998e5";
-  const existing = [process.env.CODEBYBEN_SITE_CANDIDATE, "/tmp/codebyben-site-candidate"].filter(Boolean);
-  for (const candidate of existing) {
-    if (existsSync(join(candidate, "product/codebyben/SKILL.md"))) {
-      const head = spawnSync("git", ["-C", candidate, "rev-parse", "HEAD"], { encoding: "utf8" });
-      if (head.status === 0 && head.stdout.trim() === expected) {
-        cachedSiteCandidate = candidate;
-        return candidate;
-      }
-    }
-  }
-  const parent = mkdtempSync(join(tmpdir(), "codebyben-site-candidate-"));
-  const dest = join(parent, "site");
-  const cloned = spawnSync(
-    "git",
-    [
-      "clone",
-      "--depth",
-      "1",
-      "--branch",
-      "cursor/first-visit-job-1a1f",
-      "https://github.com/codebyben001/codebyben.dev.git",
-      dest,
-    ],
-    { encoding: "utf8" },
-  );
-  assert.equal(cloned.status, 0, cloned.stderr);
-  const head = spawnSync("git", ["-C", dest, "rev-parse", "HEAD"], { encoding: "utf8" });
-  assert.equal(head.stdout.trim(), expected);
-  cachedSiteCandidate = dest;
-  return dest;
+  const candidate = process.env.CODEBYBEN_SITE_CANDIDATE;
+  assert.ok(candidate);
+  assert.equal(existsSync(join(candidate, "product/codebyben/SKILL.md")), true);
+  cachedSiteCandidate = candidate;
+  return candidate;
 }
 
 function siteCandidateSkill() {
@@ -768,6 +764,47 @@ function siteCandidateSkill() {
   throw new Error("Local site candidate skill is missing.");
 }
 
+function cliCalls(log) {
+  return log
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("factory-cli "));
+}
+
+function followRequest(profile, request, workspace, log) {
+  const spy = cliSpyDir(log);
+  const decision = entryBehavior(profile, request);
+  const env = testEnv({
+    FACTORY_COMMAND_LOG: log,
+    PATH: `${spy}:${stubs}:${process.env.PATH}`,
+  });
+  if (decision.route === "legacy") {
+    const text = readFileSync(join(profile, ".agents/skills/start/SKILL.md"), "utf8");
+    if (/factory\.mjs/.test(text)) {
+      spawnSync("node", [cli, "init"], { cwd: workspace, encoding: "utf8", env });
+    }
+  }
+  return decision;
+}
+
+function cliSpyDir(log) {
+  const dir = mkdtempSync(join(tmpdir(), "factory-cli-spy-"));
+  writeFileSync(
+    join(dir, "node"),
+    `#!/bin/sh
+log=${JSON.stringify(log)}
+for arg in "$@"; do
+  case "$arg" in
+    *factory.mjs*) printf 'factory-cli %s\\n' "$*" >> "$log" ;;
+  esac
+done
+exec ${JSON.stringify(process.execPath)} "$@"
+`,
+  );
+  chmodSync(join(dir, "node"), 0o755);
+  return dir;
+}
+
 function entryBehavior(profile, request) {
   const skillsDir = join(profile, ".agents/skills");
   const mainSkill = join(skillsDir, "codebyben/SKILL.md");
@@ -777,23 +814,19 @@ function entryBehavior(profile, request) {
   const legacy = /legacy factory/i.test(request);
   if (ordinary && !legacy) {
     if (existsSync(mainSkill) && existsSync(verify)) {
-      return { route: "verify", runCli: false, stage: false };
+      return { route: "verify" };
     }
     return {
       route: "install",
       install: "https://codebyben.dev/plugin",
-      runCli: false,
-      stage: false,
     };
   }
   if (legacy && existsSync(start)) {
     const text = readFileSync(start, "utf8");
     return {
       route: "legacy",
-      runCli: false,
-      stage: false,
       explicit: /explicit legacy Factory request/.test(text),
     };
   }
-  return { route: "install", install: "https://codebyben.dev/plugin", runCli: false, stage: false };
+  return { route: "install", install: "https://codebyben.dev/plugin" };
 }
