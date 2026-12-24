@@ -1,10 +1,26 @@
 # Factory Core
 
-The active product is one skill from `codebyben001/codebyben.dev`. For a new task, open Verify on the install page at [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Example request: “Check this change and list what you could not verify.”
+The active product is one skill from `codebyben001/codebyben.dev`. For a new task, use Verify. Example request: “What would keep this from shipping?”
 
 The public site is [https://codebyben.dev/](https://codebyben.dev/). Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker, or run a checkout. The new skill never starts this repository, uploads work here, or requires this checkout.
 
-Public marketplace commands still install the live remote until a separately approved release. This repository does not claim that the v2 candidate is live.
+Install CodeByBen 2.0.0 from [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it.
+
+Claude Code:
+
+```
+claude plugin marketplace add codebyben001/codebyben.dev
+claude plugin install codebyben-skills@codebyben
+```
+
+Codex:
+
+```
+codex plugin marketplace add codebyben001/codebyben.dev
+codex plugin add codebyben-skills@codebyben
+```
+
+Other hosts can download the portable archive from [https://codebyben.dev/codebyben.zip](https://codebyben.dev/codebyben.zip). Live routes include [https://codebyben.dev/plugin](https://codebyben.dev/plugin), [https://codebyben.dev/skills](https://codebyben.dev/skills), and [https://codebyben.dev/guide](https://codebyben.dev/guide).
 
 Source for this repository stays at [https://github.com/codebyben001/factory](https://github.com/codebyben001/factory).
 

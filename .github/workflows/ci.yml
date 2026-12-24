@@ -13,7 +13,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Read released site pin
+        id: site
+        run: echo "sha=$(tr -d '[:space:]' < site-candidate.sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: codebyben001/codebyben.dev
+          ref: ${{ steps.site.outputs.sha }}
+          path: site-candidate
+      - name: Assert supplied site checkout HEAD
+        run: test "$(git -C site-candidate rev-parse HEAD)" = "$(tr -d '[:space:]' < site-candidate.sha)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm test
+        env:
+          CODEBYBEN_SITE_CANDIDATE: ${{ github.workspace }}/site-candidate
