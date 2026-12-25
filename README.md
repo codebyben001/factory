@@ -1,65 +1,73 @@
-# Factory Core
+# CodeByBen Factory
 
-The active product is one skill from `codebyben001/codebyben.dev`. For a new task, use Verify. Example request: “What would keep this from shipping?”
+Give your coding agent a bug and a way to prove the fix. Factory guides it through the change, a test run and an optional independent review. The handoff tells you what passed, what’s still open and who takes the next step. **You decide whether to release.**
 
-The public site is [https://codebyben.dev/](https://codebyben.dev/). Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker, or run a checkout. The new skill never starts this repository, uploads work here, or requires this checkout.
+[Download Factory 0.1.0-preview.11 (ZIP)](https://codebyben.dev/codebyben-factory-0.1.0-preview.11.zip) · [Install guide](https://codebyben.dev/factory-kit#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory) · [Replay the example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
 
-Install CodeByBen 2.0.0 from [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it.
+## Try it in one project
 
-Claude Code:
+From your project directory, with Node.js 22.20 or newer:
 
-```
-claude plugin marketplace add codebyben001/codebyben.dev
-claude plugin install codebyben-skills@codebyben
-```
-
-Codex:
-
-```
-codex plugin marketplace add codebyben001/codebyben.dev
-codex plugin add codebyben-skills@codebyben
+```bash
+npx skills add codebyben.dev
 ```
 
-Other hosts can download the portable archive from [https://codebyben.dev/codebyben.zip](https://codebyben.dev/codebyben.zip). Live routes include [https://codebyben.dev/plugin](https://codebyben.dev/plugin), [https://codebyben.dev/skills](https://codebyben.dev/skills), and [https://codebyben.dev/guide](https://codebyben.dev/guide).
+This uses [Vercel's optional skills installer](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
-Source for this repository stays at [https://github.com/codebyben001/factory](https://github.com/codebyben001/factory).
+**Prefer to install manually?** Download the versioned ZIP above.
 
-The published samples are invented and scripted. No live model was scored. The invented migration stays BLOCK because its checkpoint is stale. A person decides production. Passing checks grant no release authority.
+1. Unzip the download into an empty folder. Inspect the three folders inside `skills/`.
+2. Copy all three into your project’s `.agents/skills/` folder. Create it if needed. Keep each `references/` folder beside its `SKILL.md`. Compare existing copies before replacing them.
+
+With either method, reopen the project. Choose `$codebyben-factory` in **Codex CLI** or `@codebyben-factory` in **OpenCode**. Check that the selected copy belongs to this project.
+
+These are Markdown instructions for your existing agent. There’s no Factory CLI to install or installer dependency to keep. Your host supplies the tools, permissions and model, which may run remotely.
+
+<details>
+<summary>Check the ZIP before copying</summary>
+
+Compare the SHA-256 of the 33,565-byte file with this value.
+
+```text
+39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d
+```
+
+The [website repository](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory) maintains the three skills. The ZIP contains those folders, the guide and the MIT license.
+
+</details>
+
+## One double click, two orders
+
+In the [sample project](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter), a customer retries an order while the first receipt is still on its way. The counter prints a second pickup slip. Open a copy of the starter as its own project, add the skills and ask your agent to fix it.
+
+> Use codebyben-factory. In this local test app, a double click creates two orders. Find the cause, fix it locally and test both a repeat submission and a distinct order. If allowed, spawn one independent read-only subagent to review the change. Wait for its findings. Show me the evidence and stop before release.
+
+Look for the same receipt on a retry and a new one for a different order. Check which tests ran after the final edit and whether a separate reviewer actually returned findings.
+
+| Skill | When to use it |
+| --- | --- |
+| `codebyben-factory` | Start a change. Ask for “plan only” or “work solo” to narrow the task. |
+| `codebyben-threads` | Check whether the host can start a separate reviewer. Leave the review pending if it can’t. |
+| `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
+
+## What the tests showed
+
+An outside evaluator ran the three resulting implementations against the same synthetic orders service.
+
+| Agent | Factory preview | HTTP | Forced overlap | Shop pair |
+| --- | --- | ---: | ---: | ---: |
+| Codex CLI · Luna | .10 | 7/7 | 2/2 | 1/1 |
+| OpenCode · DeepSeek | .10 | 7/7 | 2/2 | 1/1 |
+| OpenCode · Kimi | .11 | 7/7 | 2/2 | 1/1 |
+
+All three had separate reviewers. Luna needed a follow-up to launch one. Reviewers caught a timing assumption and a test that relied on a space HTTP strips from a header. Some handoffs still needed correction.
+
+[Read the evidence and limits](https://codebyben.dev/factory-kit#evidence) · [Run the checks locally without a model](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
 
 ## Existing integrations
 
-People who deliberately use this legacy checkout can still run the local commands below. Ordinary readiness requests do not start this CLI.
+[Local commands for the legacy Factory CLI](LEGACY.md#existing-integrations)
 
-The first line runs `init` as soon as the clone succeeds. Use a fresh destination. Run only the part before `&&` first. Check the origin and revision, inspect the clone and review the project's scripts. Then run the Node command from the approved project. Before reuse, confirm the origin and revision still match. Never update the checkout without approval.
+---
 
-```sh
-git clone --depth 1 https://github.com/codebyben001/factory.git "$HOME/.cache/codebyben-factory" && node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
-git -C "$HOME/.cache/codebyben-factory" remote get-url origin
-git -C "$HOME/.cache/codebyben-factory" rev-parse HEAD
-```
-
-```sh
-git -C "$HOME/.cache/codebyben-factory" remote get-url origin
-git -C "$HOME/.cache/codebyben-factory" rev-parse HEAD
-node "$HOME/.cache/codebyben-factory/bin/factory.mjs" init
-```
-
-`@codebyben/factory` is not published on npm. The CLI runs from this GitHub repository. The helper at `install.sh` stays available for inspection. Do not pipe a downloaded script into a shell. The site helper remains at [https://codebyben.dev/install.sh](https://codebyben.dev/install.sh).
-
-Day 1 of the legacy CLI always runs review, retained eval, TypeScript/correctness, and PR proof. `init` and `prove` collect local evidence only. They can detect staging configuration, and they skip deploy and retest. `detect` is read-only. Staging runs only through `factory stage` after a successful proof, explicit `--authorize`, and an approved non-production target and deploy command. Ambient secrets, preview settings, and script names are not consent. A person approves production.
-
-### Local proof outcomes
-
-Review records tracked diffs and untracked file contents. Unchecked untracked files are listed and flagged as missing coverage.
-
-Retained eval uses the configured project fixture. Empty, malformed, or explicitly missing fixtures fail. Factory also runs the bundled scripted self-check, including `retain-pass`, `hold-regression`, and `control-fail`. The bundled self-check is not project evidence. An unexpected regression holds the candidate, even under a different ID.
-
-TypeScript/correctness prefers the project's declared typecheck, then the checkout's installed TypeScript compiler with `--noEmit`, then an applicable test script. Factory never fetches a missing executable such as npm `tsc`. If the required check cannot run, the result is incomplete, the missing tool is named, and the command exits nonzero.
-
-A failed or incomplete proof is still written to `.factory/pr-proof.md` and `.factory/eval.json`. Standard output, those files, and the exit code use the same passed, failed, or incomplete result. A valid local proof can succeed when staging is unavailable. `factory.yaml` keeps `policy: human-after-staging` and `autoDeploy: false`.
-
-### Staging outcomes
-
-`init`, `prove`, and `detect` report staging as detected or unavailable. Deploy and retest are recorded as skipped. Those commands never run a staging deploy or fetch a staging URL.
-
-`stage` validates the target and command before writing them to `factory.yaml`. It refuses a missing authorization, an ambiguous target, a production target, and a production-looking command. Deploy and retest each record whether they ran and whether they passed. No URL means no verified fetch. A failed deploy, or a missing or failed required retest, cannot produce a successful `stage` exit. Factory never claims that production was approved.
+[Legacy Factory CLI and existing integrations](LEGACY.md) · [CodeByBen 2.0.0 plugin](https://codebyben.dev/plugin) · [MIT license](LICENSE)

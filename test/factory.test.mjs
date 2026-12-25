@@ -609,6 +609,7 @@ describe("factory setup retirement", () => {
   const setupSkill = readFileSync(join(root, "skills/setup/SKILL.md"), "utf8");
   const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
   const readme = readFileSync(join(root, "README.md"), "utf8");
+  const legacy = readFileSync(join(root, "LEGACY.md"), "utf8");
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
   it("marks the unpublished workspace private and keeps compatibility files", () => {
@@ -621,6 +622,49 @@ describe("factory setup retirement", () => {
     assert.match(staging, /Production cannot be used as staging/);
     const cli = readFileSync(join(root, "src/cli.mjs"), "utf8");
     assert.match(cli, /init and prove collect local evidence only/);
+  });
+
+  it("links to the exact Factory kit and keeps installation separate from the CLI", () => {
+    const site = "https://codebyben.dev";
+    const source = "https://github.com/codebyben001/codebyben.dev/tree/main";
+    assert.ok(readme.includes(`${site}/codebyben-factory-0.1.0-preview.11.zip`));
+    assert.ok(readme.includes("39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d"));
+    assert.ok(readme.includes(`${site}/factory-kit`));
+    assert.ok(agents.includes(`${site}/factory-kit`));
+    assert.ok(readme.includes(`${source}/product/factory`));
+    assert.ok(readme.includes(`${source}/examples/factory-orders`));
+    for (const skill of ["codebyben-factory", "codebyben-threads", "codebyben-checkpoint"]) {
+      assert.ok(readme.includes(skill));
+      assert.equal(existsSync(join(root, "skills", skill)), false);
+    }
+    assert.ok(readme.includes(".agents/skills/"));
+    assert.ok(readme.includes("$codebyben-factory"));
+    assert.ok(readme.includes("@codebyben-factory"));
+    assert.match(readme, /\[Legacy Factory CLI[^\]]*\]\(LEGACY\.md\)/);
+    const installer = "npx skills add codebyben.dev";
+    assert.ok(readme.includes(`\`\`\`bash\n${installer}\n\`\`\``));
+    assert.equal(readme.match(/\bnpx\b/g)?.length, 1);
+    assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
+    assert.match(readme, /Node\.js 22\.20 or newer/);
+    assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
+    assert.match(readme, /Prefer to install manually\?\*\* Download the versioned ZIP above\./);
+    assert.doesNotMatch(readme.replace(installer, ""), /factory\.mjs|install\.sh|\bnpx\b|plugin (?:install|add)|git clone/);
+    assert.ok(legacy.includes("](README.md)"));
+  });
+
+  it("connects the start and setup README directions to the legacy CLI commands", () => {
+    for (const skill of [startSkill, setupSkill]) {
+      assert.match(skill, /local commands in README\.md under Existing integrations\./);
+    }
+
+    function integrations(markdown) {
+      const parts = markdown.split(/^## Existing integrations$/m);
+      assert.equal(parts.length, 2, "expected one '## Existing integrations' heading");
+      return parts[1].split(/^#{1,2} /m)[0];
+    }
+
+    assert.match(integrations(readme), /^\[Local commands for the legacy Factory CLI\]\(LEGACY\.md#existing-integrations\)$/m);
+    assert.match(integrations(legacy), /^node "\$HOME\/\.cache\/codebyben-factory\/bin\/factory\.mjs" init$/m);
   });
 
   it("turns standalone skills into explicit compatibility guides", () => {
@@ -644,26 +688,26 @@ describe("factory setup retirement", () => {
     assert.match(agents, /Check this change and list what you could not verify/);
     assert.match(agents, /https:\/\/codebyben\.dev\/plugin/);
     assert.doesNotMatch(agents, /git clone/);
-    assert.doesNotMatch(readme, /npx skills/);
-    assert.doesNotMatch(readme, /npx @codebyben\/factory/);
-    assert.match(readme, /Existing integrations/);
-    assert.match(readme, /https:\/\/codebyben\.dev\/plugin/);
-    assert.match(readme, /https:\/\/codebyben\.dev\//);
-    assert.match(readme, /https:\/\/codebyben\.dev\/install\.sh/);
-    assert.match(readme, /What would keep this from shipping\?/);
-    assert.match(readme, /CodeByBen 2\.0\.0/);
-    assert.match(readme, /claude plugin marketplace add codebyben001\/codebyben\.dev/);
-    assert.match(readme, /claude plugin install codebyben-skills@codebyben/);
-    assert.match(readme, /codex plugin marketplace add codebyben001\/codebyben\.dev/);
-    assert.match(readme, /codex plugin add codebyben-skills@codebyben/);
-    assert.match(readme, /https:\/\/codebyben\.dev\/codebyben\.zip/);
-    assert.match(readme, /https:\/\/codebyben\.dev\/skills/);
-    assert.match(readme, /https:\/\/codebyben\.dev\/guide/);
-    assert.match(readme, /No live model was scored/);
-    assert.doesNotMatch(readme, /open Verify on the install page/);
-    assert.doesNotMatch(readme, /does not claim that the v2 candidate is live/);
-    assert.doesNotMatch(readme, /still install the live remote/);
-    assert.match(readme, /node "\$HOME\/\.cache\/codebyben-factory\/bin\/factory\.mjs" init/);
+    assert.doesNotMatch(legacy, /npx skills/);
+    assert.doesNotMatch(legacy, /npx @codebyben\/factory/);
+    assert.match(legacy, /Existing integrations/);
+    assert.match(legacy, /https:\/\/codebyben\.dev\/plugin/);
+    assert.match(legacy, /https:\/\/codebyben\.dev\//);
+    assert.match(legacy, /https:\/\/codebyben\.dev\/install\.sh/);
+    assert.match(legacy, /What would keep this from shipping\?/);
+    assert.match(legacy, /CodeByBen 2\.0\.0/);
+    assert.match(legacy, /claude plugin marketplace add codebyben001\/codebyben\.dev/);
+    assert.match(legacy, /claude plugin install codebyben-skills@codebyben/);
+    assert.match(legacy, /codex plugin marketplace add codebyben001\/codebyben\.dev/);
+    assert.match(legacy, /codex plugin add codebyben-skills@codebyben/);
+    assert.match(legacy, /https:\/\/codebyben\.dev\/codebyben\.zip/);
+    assert.match(legacy, /https:\/\/codebyben\.dev\/skills/);
+    assert.match(legacy, /https:\/\/codebyben\.dev\/guide/);
+    assert.match(legacy, /No live model was scored/);
+    assert.doesNotMatch(legacy, /open Verify on the install page/);
+    assert.doesNotMatch(legacy, /does not claim that the v2 candidate is live/);
+    assert.doesNotMatch(legacy, /still install the live remote/);
+    assert.match(legacy, /node "\$HOME\/\.cache\/codebyben-factory\/bin\/factory\.mjs" init/);
     const pin = readReleasedSitePin();
     const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
     assert.match(ci, /site-candidate\.sha/);
