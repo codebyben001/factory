@@ -646,6 +646,17 @@ describe("factory setup retirement", () => {
     }
     assert.ok(visible.includes("$codebyben-factory"));
     assert.ok(visible.includes("@codebyben-factory"));
+    assert.match(visible, /^> Make checkout reliable\.$/m);
+    assert.doesNotMatch(visible, /Find the cause|spawn one independent|Wait for its findings/i);
+    assert.match(visible, /Earlier guided trials/);
+    const comparison = visible.match(/## What happened with the short request\n([\s\S]*?)\n## Earlier guided trials/)?.[1];
+    assert.ok(comparison);
+    assert.match(comparison, /both .*passed all ten independent checks/);
+    assert.match(comparison, /read-only reviewer/);
+    assert.match(comparison, /more tokens and took longer/);
+    assert.match(comparison, /not proof of better fixes or lower cost/);
+    assert.ok(comparison.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/natural-prompt-pair"));
+    assert.ok(visible.includes("For bug fixes, features and multi-step code changes, use codebyben-factory unless I request a different workflow."));
     assert.match(readme, /\[Legacy Factory CLI[^\]]*\]\(LEGACY\.md\)/);
     const installer = "npx skills add codebyben.dev";
     assert.ok(visible.includes(`\`\`\`bash\n${installer}\n\`\`\``));

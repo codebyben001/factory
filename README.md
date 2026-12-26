@@ -1,12 +1,12 @@
 # CodeByBen Factory
 
-Give your coding agent a bug and a way to prove the fix. Factory guides it through the change, a test run and an optional independent review. The handoff tells you what passed, what’s still open and who takes the next step. **You decide whether to release.**
+Give your coding agent a goal in your own words. Factory guides it through the change, checks and an independent review when useful and permitted. The handoff tells you what passed, what’s still open and who takes the next step. **You decide whether to release.**
 
 [Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Replay the example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
 
 ## Try it in one project
 
-Run this from your project directory with Node.js 22.20.0 or newer.
+Open your project first, or copy the [four checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) into a fresh project. Run this from that project directory with Node.js 22.20.0 or newer.
 
 ```bash
 npx skills add codebyben.dev
@@ -14,17 +14,21 @@ npx skills add codebyben.dev
 
 This uses [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
-Confirm the local paths shown by the installer, then reopen the project. Choose `$codebyben-factory` in **Codex CLI** or `@codebyben-factory` in **OpenCode**. Check that the selected copy belongs to this project.
+Confirm the local paths shown by the installer, then reopen the project. If you want Factory to guide ordinary requests, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
+
+> For bug fixes, features and multi-step code changes, use codebyben-factory unless I request a different workflow.
+
+If your agent doesn't pick it up, select `$codebyben-factory` in **Codex CLI**, `/codebyben-factory` in **Claude Code** or `@codebyben-factory` in **OpenCode**. In T3 Code, skill access depends on the connected agent. Choose the copy from your project.
 
 These are Markdown instructions for your existing agent. There’s no Factory CLI to install or installer dependency to keep. Your host supplies the tools, permissions and model, which may run remotely.
 
-## One double click, two orders
+## Start with a goal
 
-In the [sample project](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter), a customer retries an order while the first receipt is still on its way. The counter prints a second pickup slip. Open a copy of the starter as its own project, add the skills and ask your agent to fix it.
+A small checkout service. A real bug. With Factory installed in the checkout project, ask:
 
-> Use codebyben-factory. In this local test app, a double click creates two orders. Find the cause, fix it locally and test both a repeat submission and a distinct order. If allowed, spawn one independent read-only subagent to review the change. Wait for its findings. Show me the evidence and stop before release.
+> Make checkout reliable.
 
-Look for the same receipt on a retry and a new one for a different order. Check which tests ran after the final edit and whether a separate reviewer actually returned findings.
+Let the agent work it out from the project.
 
 | Skill | When to use it |
 | --- | --- |
@@ -32,9 +36,17 @@ Look for the same receipt on a retry and a new one for a different order. Check 
 | `codebyben-threads` | Check whether the host can start a separate reviewer. Leave the review pending if it can’t. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
 
-## What the tests showed
+## What happened with the short request
 
-An outside evaluator ran the three resulting implementations against the same synthetic orders service.
+In one paired DeepSeek V4.1 Flash trial, both the plain run and Factory run passed all ten independent checks. Factory used one native, read-only reviewer who identified missing invalid-request and extra-field test cases, not a code defect. The lead added coverage and reran its tests before handing off.
+
+Factory used more tokens and took longer. One comparison is not proof of better fixes or lower cost.
+
+[Read the paired trial and limitations](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/natural-prompt-pair)
+
+## Earlier guided trials
+
+Three coding agents received a more detailed request on this project. An outside evaluator tested the resulting implementations. These are historical results, not runs of the short prompt above.
 
 | Agent | Factory preview | HTTP | Forced overlap | Shop pair |
 | --- | --- | ---: | ---: | ---: |
