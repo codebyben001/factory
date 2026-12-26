@@ -2,39 +2,21 @@
 
 Give your coding agent a bug and a way to prove the fix. Factory guides it through the change, a test run and an optional independent review. The handoff tells you what passed, what’s still open and who takes the next step. **You decide whether to release.**
 
-[Download Factory 0.1.0-preview.11 (ZIP)](https://codebyben.dev/codebyben-factory-0.1.0-preview.11.zip) · [Install guide](https://codebyben.dev/factory-kit#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory) · [Replay the example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
+[Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Replay the example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
 
 ## Try it in one project
 
-From your project directory, with Node.js 22.20 or newer:
+Run this from your project directory with Node.js 22.20.0 or newer.
 
 ```bash
 npx skills add codebyben.dev
 ```
 
-This uses [Vercel's optional skills installer](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
+This uses [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
-**Prefer to install manually?** Download the versioned ZIP above.
-
-1. Unzip the download into an empty folder. Inspect the three folders inside `skills/`.
-2. Copy all three into your project’s `.agents/skills/` folder. Create it if needed. Keep each `references/` folder beside its `SKILL.md`. Compare existing copies before replacing them.
-
-With either method, reopen the project. Choose `$codebyben-factory` in **Codex CLI** or `@codebyben-factory` in **OpenCode**. Check that the selected copy belongs to this project.
+Confirm the local paths shown by the installer, then reopen the project. Choose `$codebyben-factory` in **Codex CLI** or `@codebyben-factory` in **OpenCode**. Check that the selected copy belongs to this project.
 
 These are Markdown instructions for your existing agent. There’s no Factory CLI to install or installer dependency to keep. Your host supplies the tools, permissions and model, which may run remotely.
-
-<details>
-<summary>Check the ZIP before copying</summary>
-
-Compare the SHA-256 of the 33,565-byte file with this value.
-
-```text
-39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d
-```
-
-The [website repository](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory) maintains the three skills. The ZIP contains those folders, the guide and the MIT license.
-
-</details>
 
 ## One double click, two orders
 
@@ -62,7 +44,22 @@ An outside evaluator ran the three resulting implementations against the same sy
 
 All three had separate reviewers. Luna needed a follow-up to launch one. Reviewers caught a timing assumption and a test that relied on a space HTTP strips from a header. Some handoffs still needed correction.
 
-[Read the evidence and limits](https://codebyben.dev/factory-kit#evidence) · [Run the checks locally without a model](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
+[Read the evidence and limits](https://factory.codebyben.dev/#evidence) · [Run the checks locally without a model](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
+
+<details>
+<summary>Reproduce the pinned preview.11 installation</summary>
+
+The [Factory 0.1.0-preview.11 ZIP](https://codebyben.dev/codebyben-factory-0.1.0-preview.11.zip) contains the three skill folders, the guide and the MIT license. Compare the SHA-256 of the 33,565-byte file with this value.
+
+```text
+39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d
+```
+
+1. Unzip the download into an empty folder. Inspect the three folders inside `skills/`.
+2. Copy all three into your project’s `.agents/skills/` folder. Create it if needed. Keep each `references/` folder beside its `SKILL.md`. Compare existing copies before replacing them.
+3. Reopen the project and select the local skill as described above.
+
+</details>
 
 ## Existing integrations
 

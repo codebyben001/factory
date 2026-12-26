@@ -624,12 +624,19 @@ describe("factory setup retirement", () => {
     assert.match(cli, /init and prove collect local evidence only/);
   });
 
-  it("links to the exact Factory kit and keeps installation separate from the CLI", () => {
+  it("leads with the hosted install and keeps the pinned archive in collapsed details", () => {
     const site = "https://codebyben.dev";
+    const landing = "https://factory.codebyben.dev/";
     const source = "https://github.com/codebyben001/codebyben.dev/tree/main";
-    assert.ok(readme.includes(`${site}/codebyben-factory-0.1.0-preview.11.zip`));
-    assert.ok(readme.includes("39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d"));
-    assert.ok(readme.includes(`${site}/factory-kit`));
+    const archive = readme.match(/<details>\s*<summary>.*?<\/summary>([\s\S]*?)<\/details>/)?.[1];
+    assert.ok(archive);
+    const visible = readme.replace(archive, "");
+    assert.doesNotMatch(visible, /\bzip\b|download the versioned|install manually/i);
+    assert.ok(archive.includes(`${site}/codebyben-factory-0.1.0-preview.11.zip`));
+    assert.ok(archive.includes("39c427ed22b2c202b1daaa31df2344bba056c6eeab791520f1515f755a3cf12d"));
+    assert.ok(archive.includes(".agents/skills/"));
+    assert.equal(visible.match(/\]\(([^)]+)\)/)?.[1], `${landing}#install`);
+    assert.ok(visible.includes(`${landing}#evidence`));
     assert.ok(agents.includes(`${site}/factory-kit`));
     assert.ok(readme.includes(`${source}/product/factory`));
     assert.ok(readme.includes(`${source}/examples/factory-orders`));
@@ -637,17 +644,15 @@ describe("factory setup retirement", () => {
       assert.ok(readme.includes(skill));
       assert.equal(existsSync(join(root, "skills", skill)), false);
     }
-    assert.ok(readme.includes(".agents/skills/"));
-    assert.ok(readme.includes("$codebyben-factory"));
-    assert.ok(readme.includes("@codebyben-factory"));
+    assert.ok(visible.includes("$codebyben-factory"));
+    assert.ok(visible.includes("@codebyben-factory"));
     assert.match(readme, /\[Legacy Factory CLI[^\]]*\]\(LEGACY\.md\)/);
     const installer = "npx skills add codebyben.dev";
-    assert.ok(readme.includes(`\`\`\`bash\n${installer}\n\`\`\``));
+    assert.ok(visible.includes(`\`\`\`bash\n${installer}\n\`\`\``));
     assert.equal(readme.match(/\bnpx\b/g)?.length, 1);
     assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
-    assert.match(readme, /Node\.js 22\.20 or newer/);
+    assert.match(visible, /Node\.js 22\.20\.0 or newer/);
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
-    assert.match(readme, /Prefer to install manually\?\*\* Download the versioned ZIP above\./);
     assert.doesNotMatch(readme.replace(installer, ""), /factory\.mjs|install\.sh|\bnpx\b|plugin (?:install|add)|git clone/);
     assert.ok(legacy.includes("](README.md)"));
   });
