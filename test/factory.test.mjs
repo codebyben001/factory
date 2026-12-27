@@ -725,6 +725,49 @@ describe("factory setup retirement", () => {
     assert.match(trials, /rollback before any observation remains a limitation/);
   });
 
+  it("pins the hosted preview and distinguishes observed trials from the current policy", () => {
+    const pin = readReleasedSitePin();
+    const manifestPath = "examples/factory-onboarding/source-preview16-manifest.sha256";
+    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.16`/);
+    assert.ok(readme.includes(`https://github.com/codebyben001/codebyben.dev/blob/${pin}/${manifestPath}`));
+    const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
+    assert.match(guide, /outside sources.*permitted/);
+    assert.match(guide, /affected viewport.*theme.*state.*before-and-after/);
+    assert.match(guide, /preserve information and actions.*behavior.*accessibility.*contrast/);
+    assert.match(guide, /missing, stale or failed.*HOLD/);
+    assert.match(guide, /verified generation.*observed save/);
+    const trials = readme.match(/### Later source observations\n([\s\S]*?)\n## Earlier checkout comparison/)?.[1];
+    assert.ok(trials);
+    const base = "https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding";
+    assert.ok(trials.includes(`${base}/preview14-pair.md`));
+    assert.match(trials, /both .*passed.*predeclared checks/i);
+    assert.match(trials, /two additional expiry edge cases.*post-hoc.*baseline missed both/);
+    assert.match(trials, /final re-review remained pending/);
+    assert.ok(trials.includes(`${base}/preview15-visual-trial.md`));
+    assert.match(trials, /Kimi K3\.2 Flash.*actual before-and-after images/);
+    assert.match(trials, /Process HOLD.*missing.*affected-state.*explicit hold/);
+    assert.match(trials, /preview\.16.*deterministic source contracts.*No model trial has been run/);
+    assert.match(trials, /not.*general.*advantage|not.*general.*compliance/);
+
+    // Check the actual released-site checkout that CI verifies, not a local
+    // assumption about current discovery. The manifest covers source bytes only.
+    const candidate = siteCandidateRoot();
+    const manifest = readFileSync(join(candidate, manifestPath));
+    assert.equal(createHash("sha256").update(manifest).digest("hex"),
+      "8dc042944a1eb6c038a99b5e781be0c92641ef2c4fc9b1f6ddfcd6ec2d4bd348");
+    const rows = manifest.toString("utf8").trim().split("\n");
+    assert.equal(rows.length, 9);
+    const paths = new Set();
+    for (const row of rows) {
+      const match = row.match(/^([0-9a-f]{64})  (product\/factory\/skills\/codebyben-(?:checkpoint|factory|threads)\/(?:SKILL\.md|references\/[a-z-]+\.md))$/);
+      assert.ok(match, row);
+      const [, digest, path] = match;
+      assert.equal(paths.has(path), false);
+      paths.add(path);
+      assert.equal(createHash("sha256").update(readFileSync(join(candidate, path))).digest("hex"), digest);
+    }
+  });
+
   it("connects the start and setup README directions to the legacy CLI commands", () => {
     for (const skill of [startSkill, setupSkill]) {
       assert.match(skill, /local commands in README\.md under Existing integrations\./);
@@ -851,7 +894,7 @@ describe("factory setup retirement", () => {
     assert.match(plugin, /claude plugin install codebyben-skills@codebyben/);
     assert.match(plugin, /codex plugin marketplace add codebyben001\/codebyben\.dev/);
     assert.match(plugin, /codex plugin add codebyben-skills@codebyben/);
-    assert.match(plugin, /Download codebyben\.zip/);
+    assert.match(plugin, /<a href="\/codebyben\.zip">Download portable skill<\/a>/);
     assert.match(plugin, /New installs use CodeByBen 2\.0\.0/);
     assert.doesNotMatch(plugin, /still install the live remote/);
     assert.doesNotMatch(plugin, /Do not treat unverified v2 behavior as live/);
