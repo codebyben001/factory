@@ -1,12 +1,12 @@
 # CodeByBen Factory
 
-Give your coding agent a goal in your own words. Factory guides it through the change, checks and an independent review when useful and permitted. The handoff tells you what passed, what’s still open and who takes the next step. **You decide whether to release.**
+Give your coding agent a goal in your own words. Factory guides the work from research and decisions to verified changes, using the tools the host actually provides. **You decide whether to release.**
 
-[Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Replay the example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders)
+[Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Team Desk example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
 
 ## Try it in one project
 
-Open your project first, or copy the [four checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) into a fresh project. Run this from that project directory with Node.js 22.20.0 or newer.
+Open your project first, or copy the [Team Desk starter](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round2/synthetic-starter) into a fresh project. It is a synthetic local app with dated, offline source summaries; no real user data or external email. To match the corrected trial, copy the separate [read-only source index](https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round2/evaluation-research-index.md) into that project as `research/INDEX.md`. Run this from that project directory with Node.js 22.20.0 or newer.
 
 ```bash
 npx skills add codebyben.dev
@@ -24,19 +24,39 @@ These are Markdown instructions for your existing agent. There’s no Factory CL
 
 ## Start with a goal
 
-A small checkout service. A real bug. With Factory installed in the checkout project, ask:
+A small team workspace app. A broad feature request. With Factory installed in the Team Desk project, ask:
 
-> Make checkout reliable.
+> Make team onboarding self-serve.
 
-Let the agent work it out from the project.
+Let the agent work it out from the project. For a smaller bug-fix example, start fresh with the [checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) and ask “Make checkout reliable.”
+
+For material open choices, compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
 
 | Skill | When to use it |
 | --- | --- |
-| `codebyben-factory` | Start a change. Ask for “plan only” or “work solo” to narrow the task. |
-| `codebyben-threads` | Check whether the host can start a separate reviewer. Leave the review pending if it can’t. |
+| `codebyben-factory` | Frame the result, investigate open choices and check the integrated change. Ask for “plan only” or “work solo” to narrow the task. |
+| `codebyben-threads` | Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
 
-## What happened with the short request
+## Team Desk trials
+
+The [first trial (R1)](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round1) was interrupted at an undisclosed host worker limit; independent core checks passed but a wrong-account invitation leaked private metadata.
+
+In the [corrected trial (R2)](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round2), DeepSeek V4.1 Flash read three dated offline source summaries, chose recipient-bound 24-hour invitations and fixed its reviewer's expiry rollback finding. Local tests passed 15/15, the same reviewer confirmed the fix, and independent HTTP/browser and privacy checks passed. The lead did not run browser tests itself or complete a comparative decision log; its chat handoff's snapshot was unknown.
+
+### Decision-gate revision (R3)
+
+**Initial run.** The [recorded trial](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round3-initial) compared recipient-bound and multi-use links in [source-linked decisions](https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round3-initial/visible-pre-edit-decisions.md) before the first dependent edit. At its 600-second timeout, independent core checks passed but wrong-account metadata privacy and observed-expiry rollback failed; no final lead test or handoff.
+
+**Same-session continuation.** The [separate correction](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round3-recovery) took 112 seconds, returned a decision-linked handoff and passed 15/15 final local tests. Independent core, privacy and reviewer-issue checks passed, with no post-fix worker review or model-executed browser run; expiry rollback still failed.
+
+**Separate host-assisted repair.** The [final synthetic fixture](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round3-host-assisted) fixes that remaining defect with no additional measured DeepSeek trial calls. All independent checks passed, plus 16/16 local tests (15 model-authored and one host regression). This is not an autonomous model pass.
+
+All Team Desk trials used candidate source copies, not a released package. Expiry finality is observation-based: rollback before any observation remains a limitation. This is one synthetic task, not a production security certification, controlled comparison or proof of better fixes across hosts.
+
+[Read the Team Desk evidence and limitations](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
+
+## Earlier checkout comparison (preview.12)
 
 In one paired DeepSeek V4.1 Flash trial, both the plain run and Factory run passed all ten independent checks. Factory used one native, read-only reviewer who identified missing invalid-request and extra-field test cases, not a code defect. The lead added coverage and reran its tests before handing off.
 
@@ -46,7 +66,7 @@ Factory used more tokens and took longer. One comparison is not proof of better 
 
 ## Earlier guided trials
 
-Three coding agents received a more detailed request on this project. An outside evaluator tested the resulting implementations. These are historical results, not runs of the short prompt above.
+Three coding agents received a more detailed request on the checkout project. An outside evaluator tested the resulting implementations. These are historical results, not runs of the short prompt above.
 
 | Agent | Factory preview | HTTP | Forced overlap | Shop pair |
 | --- | --- | ---: | ---: | ---: |

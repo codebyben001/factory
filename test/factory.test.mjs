@@ -646,10 +646,29 @@ describe("factory setup retirement", () => {
     }
     assert.ok(visible.includes("$codebyben-factory"));
     assert.ok(visible.includes("@codebyben-factory"));
-    assert.match(visible, /^> Make checkout reliable\.$/m);
+    assert.match(visible, /^> Make team onboarding self-serve\.$/m);
+    assert.ok(visible.includes("Make checkout reliable."));
     assert.doesNotMatch(visible, /Find the cause|spawn one independent|Wait for its findings/i);
+    assert.ok(visible.includes(`${source}/examples/factory-onboarding/round2/synthetic-starter`));
+    assert.ok(visible.includes("https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round2/evaluation-research-index.md"));
+    assert.ok(visible.includes("`research/INDEX.md`"));
+    assert.match(visible, /one distinct worker.*lifetime/i);
+    const onboarding = visible.match(/## Team Desk trials\n([\s\S]*?)\n## Earlier checkout comparison/)?.[1];
+    assert.ok(onboarding);
+    assert.match(onboarding, /interrupted/);
+    assert.match(onboarding, /wrong-account.*metadata/);
+    assert.match(onboarding, /dated offline source summaries/);
+    assert.match(onboarding, /expiry rollback/);
+    assert.match(onboarding, /same reviewer confirmed/);
+    assert.match(onboarding, /15\/15/);
+    assert.match(onboarding, /not a production security certification/);
+    assert.match(onboarding, /did not run browser tests itself/);
+    assert.match(onboarding, /snapshot was unknown/);
+    assert.match(onboarding, /expiry finality is observation-based/i);
+    assert.match(onboarding, /candidate source copies, not a released package/);
+    assert.ok(onboarding.includes(`${source}/examples/factory-onboarding`));
     assert.match(visible, /Earlier guided trials/);
-    const comparison = visible.match(/## What happened with the short request\n([\s\S]*?)\n## Earlier guided trials/)?.[1];
+    const comparison = visible.match(/## Earlier checkout comparison[^\n]*\n([\s\S]*?)\n## Earlier guided trials/)?.[1];
     assert.ok(comparison);
     assert.match(comparison, /both .*passed all ten independent checks/);
     assert.match(comparison, /read-only reviewer/);
@@ -666,6 +685,44 @@ describe("factory setup retirement", () => {
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
     assert.doesNotMatch(readme.replace(installer, ""), /factory\.mjs|install\.sh|\bnpx\b|plugin (?:install|add)|git clone/);
     assert.ok(legacy.includes("](README.md)"));
+  });
+
+  it("describes the decision gate and separates interrupted, recovered and host-assisted evidence", () => {
+    const source = "https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding";
+    const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
+    assert.ok(guide);
+    assert.match(guide, /material open choices[\s\S]*?actual source or project evidence[\s\S]*?before dependent implementation/);
+    assert.match(guide, /decision note[\s\S]*?chosen approach[\s\S]*?rejected options[\s\S]*?first check[\s\S]*?final handoff/);
+    assert.match(guide, /clear small fix.*research overhead/);
+    const trials = readme.match(/## Team Desk trials\n([\s\S]*?)\n## Earlier checkout comparison/)?.[1];
+    assert.ok(trials);
+    const [historical, revision] = trials.split("### Decision-gate revision (R3)");
+    assert.ok(historical && revision);
+    assert.ok(historical.includes(`${source}/round1`) && historical.includes(`${source}/round2`));
+    assert.match(historical, /24-hour/);
+    assert.match(historical, /same reviewer confirmed/);
+    assert.match(historical, /did not .*comparative decision log/);
+    const initial = revision.match(/\*\*Initial run\.\*\*([\s\S]*?)\*\*Same-session continuation\.\*\*/)?.[1];
+    const recovery = revision.match(/\*\*Same-session continuation\.\*\*([\s\S]*?)\*\*Separate host-assisted repair\.\*\*/)?.[1];
+    const assisted = revision.match(/\*\*Separate host-assisted repair\.\*\*([\s\S]*?)\n\nAll Team Desk trials/)?.[1];
+    assert.ok(initial && recovery && assisted);
+    assert.ok(initial.includes(`${source}/round3-initial`));
+    assert.ok(initial.includes(`${source}/round3-initial/visible-pre-edit-decisions.md`) ||
+      initial.includes("https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round3-initial/visible-pre-edit-decisions.md"));
+    assert.match(initial, /600-second.*timeout|timed out.*600 seconds/);
+    assert.match(initial, /before.*edit/);
+    assert.match(initial, /metadata.*expiry rollback.*failed/);
+    assert.match(initial, /no final lead test.*handoff/);
+    assert.ok(recovery.includes(`${source}/round3-recovery`));
+    assert.match(recovery, /112 seconds/);
+    assert.match(recovery, /15\/15/);
+    assert.match(recovery, /no post-fix worker review/);
+    assert.match(recovery, /expiry rollback still failed/);
+    assert.ok(assisted.includes(`${source}/round3-host-assisted`));
+    assert.match(assisted, /no additional measured DeepSeek trial calls/);
+    assert.match(assisted, /16\/16.*host regression/);
+    assert.match(assisted, /not an autonomous model pass/);
+    assert.match(trials, /rollback before any observation remains a limitation/);
   });
 
   it("connects the start and setup README directions to the legacy CLI commands", () => {
