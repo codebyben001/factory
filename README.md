@@ -4,7 +4,7 @@ Give your coding agent a goal in your own words. Factory guides the work from re
 
 [Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Team Desk example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
 
-Current hosted release: `0.1.0-preview.16` · [Exact nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/dd6d84d3e6f5976ebd002d626631a54450f90e9e/examples/factory-onboarding/source-preview16-manifest.sha256)
+Current hosted release: `0.1.0-preview.17` · [Exact nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/a4d652aa1caec67882ea25056576fa229fabdbde/examples/factory-onboarding/source-preview17-manifest.sha256)
 
 ## Try it in one project
 
@@ -16,9 +16,9 @@ npx skills add codebyben.dev
 
 This uses [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
-Confirm the local paths shown by the installer, then reopen the project. If you want Factory to guide ordinary requests, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
+Confirm the local paths shown by the installer, then reopen the project. Installation alone does not guarantee activation. If you want Factory by default, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
 
-> For bug fixes, features and multi-step code changes, use codebyben-factory unless I request a different workflow.
+> For any software change or vague improvement goal, load and follow codebyben-factory first unless I ask otherwise.
 
 If your agent doesn't pick it up, select `$codebyben-factory` in **Codex CLI**, `/codebyben-factory` in **Claude Code** or `@codebyben-factory` in **OpenCode**. In T3 Code, skill access depends on the connected agent. Choose the copy from your project.
 
@@ -32,14 +32,14 @@ A small team workspace app. A broad feature request. With Factory installed in t
 
 Let the agent work it out from the project. For a smaller bug-fix example, start fresh with the [checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) and ask “Make checkout reliable.”
 
-For material open choices, investigate the project and relevant outside sources when permitted and available. Compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
+Verify the active project and product entry point before edits or environment setup, using relevant project files and explicitly authorized external references. For nontrivial changes, check actual coordination capabilities before assigning work; the check grants no permission to launch. For stateful changes, test replay after invalidation against current effects and permissions. For material open choices, investigate the project and relevant outside sources when permitted and available. Compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
 
 For rendered UI changes, list the affected viewport, theme and state combinations, inspect actual before-and-after images, preserve information and actions, and recheck behavior, accessibility and contrast. If required proof is missing, stale or failed, the affected release stays on HOLD. A verified generation needs an observed save.
 
 | Skill | When to use it |
 | --- | --- |
 | `codebyben-factory` | Frame the result, investigate open choices and check the integrated change. Ask for “plan only” or “work solo” to narrow the task. |
-| `codebyben-threads` | Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
+| `codebyben-threads` | Discover actual coordination capabilities. Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
 
 ## Team Desk trials
@@ -66,7 +66,11 @@ All Team Desk trials above used candidate source copies, not a released package.
 
 **[Preview.15 visual polish](https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/preview15-visual-trial.md).** One Kimi K3.2 Flash run inspected actual before-and-after images, improved a synthetic UI and passed 5/5 retained tests. **Process HOLD:** missing affected-state proof and no explicit hold, claims beyond the observed checks, and a verified generation claimed without saving.
 
-The current preview.16 tightens these instructions with deterministic source contracts. No model trial has been run on this version. These earlier source-copy observations are not installer trials or proof of a general quality, cost or compliance advantage.
+Preview.16 tightened the visual handoff with deterministic source contracts at release. In a later **[preview.16 Team Desk observation](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/preview16-activation)**, the natural prompt did not observably load Factory; the explicit prompt did, but neither completed native capability discovery. Both remain on HOLD for a stale successful access response after revocation.
+
+**[Preview.17 Fieldroom activation paths](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/preview17-activation).** In one isolated run per path, the explicit request and documented project opt-in both loaded Factory and its change guide. Both passed the independent fixed checks. Neither performed native capability discovery or verified its own tests. Separate UI intent risks and unverified handoffs left both on HOLD. You can try the [pristine reservation app](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/starter) with a new goal.
+
+These are isolated source-copy observations, not installer trials or proof of automatic activation, autonomous collaboration, production readiness or a general quality, cost or compliance advantage.
 
 ## Earlier checkout comparison (preview.12)
 

@@ -675,7 +675,8 @@ describe("factory setup retirement", () => {
     assert.match(comparison, /more tokens and took longer/);
     assert.match(comparison, /not proof of better fixes or lower cost/);
     assert.ok(comparison.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/natural-prompt-pair"));
-    assert.ok(visible.includes("For bug fixes, features and multi-step code changes, use codebyben-factory unless I request a different workflow."));
+    assert.ok(visible.includes("For any software change or vague improvement goal, load and follow codebyben-factory first unless I ask otherwise."));
+    assert.match(visible, /Installation alone does not guarantee activation/);
     assert.match(readme, /\[Legacy Factory CLI[^\]]*\]\(LEGACY\.md\)/);
     const installer = "npx skills add codebyben.dev";
     assert.ok(visible.includes(`\`\`\`bash\n${installer}\n\`\`\``));
@@ -727,8 +728,8 @@ describe("factory setup retirement", () => {
 
   it("pins the hosted preview and distinguishes observed trials from the current policy", () => {
     const pin = readReleasedSitePin();
-    const manifestPath = "examples/factory-onboarding/source-preview16-manifest.sha256";
-    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.16`/);
+    const manifestPath = "examples/factory-onboarding/source-preview17-manifest.sha256";
+    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.17`/);
     assert.ok(readme.includes(`https://github.com/codebyben001/codebyben.dev/blob/${pin}/${manifestPath}`));
     const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
     assert.match(guide, /outside sources.*permitted/);
@@ -746,7 +747,14 @@ describe("factory setup retirement", () => {
     assert.ok(trials.includes(`${base}/preview15-visual-trial.md`));
     assert.match(trials, /Kimi K3\.2 Flash.*actual before-and-after images/);
     assert.match(trials, /Process HOLD.*missing.*affected-state.*explicit hold/);
-    assert.match(trials, /preview\.16.*deterministic source contracts.*No model trial has been run/);
+    assert.match(trials, /Preview\.16.*deterministic source contracts at release/);
+    assert.ok(trials.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/preview16-activation"));
+    assert.ok(trials.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/preview17-activation"));
+    assert.match(trials, /natural prompt did not observably load Factory.*explicit prompt did.*neither.*capability discovery/i);
+    assert.match(trials, /Both remain on HOLD.*stale successful access response/);
+    assert.match(trials, /explicit request and documented project opt-in both loaded Factory and its change guide/);
+    assert.match(trials, /Neither performed native capability discovery or verified its own tests/);
+    assert.match(trials, /Separate UI intent risks.*both on HOLD/);
     assert.match(trials, /not.*general.*advantage|not.*general.*compliance/);
 
     // Check the actual released-site checkout that CI verifies, not a local
@@ -754,7 +762,7 @@ describe("factory setup retirement", () => {
     const candidate = siteCandidateRoot();
     const manifest = readFileSync(join(candidate, manifestPath));
     assert.equal(createHash("sha256").update(manifest).digest("hex"),
-      "8dc042944a1eb6c038a99b5e781be0c92641ef2c4fc9b1f6ddfcd6ec2d4bd348");
+      "e56f948e0736c1ac756e093450a7f48024b1227bd1114777c5c0f268ed4bc0be");
     const rows = manifest.toString("utf8").trim().split("\n");
     assert.equal(rows.length, 9);
     const paths = new Set();
@@ -766,6 +774,28 @@ describe("factory setup retirement", () => {
       paths.add(path);
       assert.equal(createHash("sha256").update(readFileSync(join(candidate, path))).digest("hex"), digest);
     }
+  });
+
+  it("reads exact preview.16 and .17 public evidence from the pinned site without changing their HOLDs", () => {
+    const candidate = siteCandidateRoot();
+    const path16 = "examples/factory-onboarding/preview16-activation";
+    const path17 = "examples/factory-fieldroom/preview17-activation";
+    for (const [path, expected] of [
+      [path16, "08c6c1b3a8ae204e4be9b6b65273f90e02a4bae6b7a55a54ef061880563fb63f"],
+      [path17, "9b49a52dd49928f7f54e4c46a65d1c9c39b0012850f163817b24528b2134b151"],
+    ]) {
+      const bytes = readFileSync(join(candidate, path, "result.json"));
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), expected);
+    }
+    const a = JSON.parse(readFileSync(join(candidate, path16, "result.json"), "utf8"));
+    assert.deepEqual(a.completedArms.map((arm) => arm.observedSkillFileReads), [0, 2]);
+    assert.ok(a.completedArms.every((arm) => arm.verdict === "HOLD" && arm.observedNativeCapabilityDiscoveryCalls === 0));
+    const b = JSON.parse(readFileSync(join(candidate, path17, "result.json"), "utf8"));
+    assert.deepEqual(b.arms.map((arm) => arm.repositoryOptIn), [false, true]);
+    assert.ok(b.arms.every((arm) => arm.releaseVerdict === "HOLD" && arm.observedFactoryReads === 1 && arm.observedChangeGuideReads === 1 && arm.observedNativeCapabilityDiscoveryCalls === 0 && !arm.modelVerification.browserVerified));
+    assert.equal(b.limits.autonomousCollaborationDemonstrated, false);
+    assert.equal(b.limits.activationWithoutExplicitOrDocumentedOptInVerified, false);
+    assert.equal(b.limits.causalComparison, false);
   });
 
   it("connects the start and setup README directions to the legacy CLI commands", () => {
