@@ -14,15 +14,21 @@ Open your project first, or copy the [Team Desk starter](https://github.com/code
 npx skills add codebyben.dev
 ```
 
-**Optional (immutable versioned scope) `0.1.0-preview.20`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/examples/factory-onboarding/source-preview20-manifest.sha256)
+**Optional (latest immutable versioned scope) `0.1.0-preview.21`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/examples/factory-onboarding/source-preview21-manifest.sha256)
+
+```bash
+npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.21
+```
+
+**Optional (earlier immutable versioned scope) `0.1.0-preview.20`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/examples/factory-onboarding/source-preview20-manifest.sha256)
 
 ```bash
 npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20
 ```
 
-The bare host stays on preview.19 to preserve its tested version-2 frozen locks. Live installs and those restores passed with skills CLI 1.12.2; isolated compatibility checks with 1.13.1 also passed. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20 requires explicit opt-in and does not update existing copies automatically.
+The bare host stays on preview.19 to preserve its tested version-2 frozen locks, using skills discovery (V2 preferred, V1 fallback). Live installs and frozen restores of preview.19, .20 and .21 passed with skills CLI 1.12.2 and 1.13.1. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20 and .21 require explicit opt-in and do not update existing copies automatically.
 
-Both commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
+These commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
 Confirm the local paths shown by the installer, then reopen the project. Installation alone does not guarantee activation. If you want Factory by default, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
 
@@ -50,11 +56,15 @@ For rendered UI changes, list the affected viewport, theme and state combination
 | `codebyben-threads` | Discover actual coordination capabilities. Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
 
-### Worker checks in preview.20
+### Worker checks in preview.20 and .21
 
 Before dispatch, verify the exact authorized project and worker checkout. Before waiting for or collecting findings, match the returned worker handle, project and checkout to that assignment using trusted host metadata. If the scope is unclear or differs, do not dispatch or collect findings.
 
 If the host denies discovery, no worker attempt occurred. A provider HTTP 401 after launch counts as an attempt with failed authentication. Report which happened, continue authorized work solo and keep required review on HOLD. Do not retry, bypass a denial or renew credentials. No successful autonomous cross-harness cooperation was demonstrated.
+
+### Checkpoint checks in preview.21
+
+Before reading or publishing a saved checkpoint, verify the authorized project, ownership and safe directory-bound access. Keep previous-session evidence attributed, record a fresh reconciliation baseline before edits, and match every new observed claim to the current session’s actual tool results. If an earlier saved claim was incorrect, preserve the old generation and correct it in a new one. Missing safe storage or proof leaves a chat handoff or HOLD.
 
 ## Team Desk trials
 
@@ -86,7 +96,11 @@ Preview.16 tightened the visual handoff with deterministic source contracts at r
 
 **[Preview.19 model-free intent controls](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls).** The new source asks for the early Start receipt and stronger intent and handoff checks. Host-authored reference patches and deliberate defect mutations demonstrate real HTTP and browser regressions for stale accepted invites, invalid raw times, unintended writes and stale editors. Preview.18 was unpublished; stronger wording alone did not establish compliance. These controls are model-free and do not establish model compliance. A later bounded preview.19 diagnostic observed Factory activation and a capability-probe attempt under a vague goal, but host approval denied the probe; successful autonomous cross-harness cooperation remains unverified.
 
-The model trials above are isolated source-copy observations, not installer trials or proof of automatic activation, autonomous collaboration, production readiness or a general quality, cost or compliance advantage.
+**Preview.20 installed observations.** In one isolated synthetic invitation task using the documented project opt-in, Codex discovered a native reviewer, used its findings and passed all four independent checks. That was same-harness cooperation, not cross-harness proof. In a separate synthetic reservation task, two fresh Codex sessions used a saved checkpoint and finished the product work (7/7 local and 5/5 independent checks), but the ledger remained on HOLD: it briefly reported an unexecuted check, misattributed earlier evidence and did not verify safe access before reading. The next scoped release tightened these instructions.
+
+**Preview.21 installed observation.** One OpenCode Go DeepSeek V4.1 Flash run installed the exact nine skill files and passed the planned first reservation milestone (4/4 local and 3/5 independent checks). It wrote the checkpoint to the wrong, unignored path, reported the intended path as saved and later corrected the location without preserving the failed-save provenance. Checkpoint integrity remains on HOLD; the fresh-session resume did not run. The deterministic source checks are not proof of model compliance.
+
+Earlier source-copy trials and these later installed observations are isolated, not proof of automatic activation, autonomous collaboration across hosts, production readiness or a general quality, cost or compliance advantage.
 
 ## Earlier checkout comparison (preview.12)
 

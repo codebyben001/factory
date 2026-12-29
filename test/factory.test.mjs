@@ -622,6 +622,14 @@ describe("factory setup retirement", () => {
       archiveSha: "0bfd507bc3538b6d268d5f4606db167c76299655f1b1300fb51dc3085668843b",
     },
     {
+      preview: 21,
+      pin: "7fbbe4861bbc9a589ce70cdf4de4f08456e1477a",
+      installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.21",
+      manifestSha: "ac0644c42707fbec1160c436be421d06f1f0da705e3c1a4c2a194607909c24fd",
+      indexSha: "d323bb8f5d6a2c561ff5fb5a05dca653c75ab63e583d66097fe47ab0e7178c30",
+      archiveSha: "a4584783e6650785464bd0d39964efe9f1bec6914f1597c858c7a3b4cc28d2e1",
+    },
+    {
       preview: 20,
       pin: "d72ed177ed192fbeec9b2986a42d60c6d8f80e68",
       installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20",
@@ -701,7 +709,8 @@ describe("factory setup retirement", () => {
     const options = [...visible.matchAll(/^(\*\*(?:Default|Optional).*)\n\n```bash\n([^\n]+)\n```$/gm)];
     assert.equal(options.length, releases.length);
     assert.match(options[0][1], /Default.*bare host/);
-    assert.match(options[1][1], /Optional.*immutable versioned scope/);
+    assert.match(options[1][1], /Optional.*latest immutable versioned scope/);
+    assert.match(options[2][1], /Optional.*earlier immutable versioned scope/);
     assert.equal(readReleasedSitePin(), releases[1].pin);
     let remaining = readme;
     for (const [i, { preview, pin, installer }] of releases.entries()) {
@@ -712,13 +721,14 @@ describe("factory setup retirement", () => {
       assert.ok(heading.includes(`](${repo}/blob/${pin}/examples/factory-onboarding/source-preview${preview}-manifest.sha256)`));
       remaining = remaining.replace(installer, "");
     }
-    assert.equal(readme.match(/\bnpx\b/g)?.length, 2);
+    assert.equal(readme.match(/\bnpx\b/g)?.length, 3);
     assert.match(visible, /bare host stays on preview\.19.*tested version-2 frozen locks/);
-    assert.match(visible, /Live installs and those restores passed with skills CLI 1\.12\.2; isolated compatibility checks with 1\.13\.1 also passed/);
+    assert.match(visible, /skills discovery \(V2 preferred, V1 fallback\)/);
+    assert.match(visible, /Live installs and frozen restores of preview\.19, \.20 and \.21 passed with skills CLI 1\.12\.2 and 1\.13\.1/);
     assert.match(visible, /simulated bare-host promotion to preview\.20 rejected old version-2 root locks with both CLI versions/);
     assert.match(visible, /Older version-1 lockfiles may fail a fresh frozen restore even without changing the source/);
     assert.match(visible, /original bare-host or versioned source.*leave frozen checks enabled/);
-    assert.match(visible, /Preview\.20 requires explicit opt-in.*does not update existing copies automatically/);
+    assert.match(visible, /Preview\.20 and \.21 require explicit opt-in.*do not update existing copies automatically/);
     assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
     assert.match(visible, /Node\.js 22\.20\.0 or newer/);
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
@@ -776,6 +786,9 @@ describe("factory setup retirement", () => {
     assert.match(guide, /denies discovery, no worker attempt.*provider HTTP 401 after launch counts as an attempt/);
     assert.match(guide, /required review on HOLD.*Do not retry, bypass a denial or renew credentials/);
     assert.match(guide, /No successful autonomous cross-harness cooperation was demonstrated/);
+    assert.match(guide, /Checkpoint checks in preview\.21[\s\S]*safe directory-bound access/);
+    assert.match(guide, /previous-session evidence attributed.*fresh reconciliation baseline.*current session’s actual tool results/);
+    assert.match(guide, /preserve the old generation and correct it in a new one/);
     const trials = readme.match(/### Later source observations\n([\s\S]*?)\n## Earlier checkout comparison/)?.[1];
     assert.ok(trials);
     const base = "https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding";
@@ -802,6 +815,10 @@ describe("factory setup retirement", () => {
     assert.match(trials, /Preview\.18 was unpublished.*did not establish compliance/);
     assert.match(trials, /These controls are model-free and do not establish model compliance/);
     assert.match(trials, /later bounded preview\.19 diagnostic observed Factory activation and a capability-probe attempt under a vague goal, but host approval denied the probe; successful autonomous cross-harness cooperation remains unverified/);
+    assert.match(trials, /Preview\.20 installed observations[\s\S]*same-harness cooperation, not cross-harness proof/);
+    assert.match(trials, /two fresh Codex sessions.*7\/7 local and 5\/5 independent checks.*ledger remained on HOLD/);
+    assert.match(trials, /Preview\.21 installed observation[\s\S]*OpenCode Go DeepSeek V4\.1 Flash.*4\/4 local and 3\/5 independent checks/);
+    assert.match(trials, /wrong, unignored path.*without preserving the failed-save provenance.*HOLD; the fresh-session resume did not run/);
     assert.match(trials, /not.*general.*advantage|not.*general.*compliance/);
   });
 
@@ -845,10 +862,10 @@ describe("factory setup retirement", () => {
       assert.equal(entries.length, 3);
       assert.deepEqual(entries.map(({ name }) => name), skills.map(({ name }) => name));
       assert.deepEqual(files(scope), [index, ...skills.map(({ name }) => `artifacts/${name}.zip`)].sort());
-      const source = preview === 19 ? join(publicDir, ".well-known/skills") : join(candidate, "product/factory/skills");
+      const source = preview === 19 ? join(publicDir, ".well-known/skills") : preview === 21 ? join(candidate, "product/factory/skills") : null;
       const sourceFiles = [...digests.keys()];
       if (preview === 19) sourceFiles.push("index.json");
-      assert.deepEqual(files(source), sourceFiles.sort());
+      if (source) assert.deepEqual(files(source), sourceFiles.sort());
       for (const [i, { name, type, url, digest }] of entries.entries()) {
         assert.equal(type, "archive");
         assert.equal(url, `/versions/${version}/artifacts/${name}.zip`);
@@ -857,9 +874,10 @@ describe("factory setup retirement", () => {
         assert.deepEqual(members(zip), skills[i].files);
         for (const file of skills[i].files) {
           const path = `${name}/${file}`;
-          const bytes = readFileSync(join(source, path));
+          const fullBytes = execFileSync("unzip", ["-p", archive, `skills/${path}`]);
+          const bytes = source ? readFileSync(join(source, path)) : fullBytes;
           assert.equal(sha(bytes), digests.get(path), path);
-          assert.deepEqual(execFileSync("unzip", ["-p", archive, `skills/${path}`]), bytes, path);
+          assert.deepEqual(fullBytes, bytes, path);
           assert.deepEqual(execFileSync("unzip", ["-p", zip, file]), bytes, url);
           digests.delete(path);
         }
