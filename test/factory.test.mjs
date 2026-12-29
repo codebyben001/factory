@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   statSync,
   writeFileSync,
@@ -611,6 +612,24 @@ describe("factory setup retirement", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const legacy = readFileSync(join(root, "LEGACY.md"), "utf8");
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const releases = [
+    {
+      preview: 19,
+      pin: "008d82d2cb08be5569066e030b480e7939da6317",
+      installer: "npx skills add codebyben.dev",
+      manifestSha: "25565432d866599869121787a80fa20b0facc99c975eb0b24aa6e2977e6e60dd",
+      indexSha: "2340ac9d1e5442a28ceef71810cd0d488f32baf2cbc40b67918dab33a2c8c5e2",
+      archiveSha: "0bfd507bc3538b6d268d5f4606db167c76299655f1b1300fb51dc3085668843b",
+    },
+    {
+      preview: 20,
+      pin: "d72ed177ed192fbeec9b2986a42d60c6d8f80e68",
+      installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20",
+      manifestSha: "8870e731097ec57e83573038accedab6aee033bc4540f51c3bd0ae86e214a127",
+      indexSha: "b929c28b2edc9ca7e95dde241b684a25dc997948136fec166d48e5570f5def77",
+      archiveSha: "c5b954ceb77d0229b7883c19a2a2c1496599ffcd1597881e645d5e994abdd3b8",
+    },
+  ];
 
   it("marks the unpublished workspace private and keeps compatibility files", () => {
     assert.equal(pkg.private, true);
@@ -638,7 +657,7 @@ describe("factory setup retirement", () => {
     assert.equal(visible.match(/\]\(([^)]+)\)/)?.[1], `${landing}#install`);
     assert.ok(visible.includes(`${landing}#evidence`));
     assert.ok(agents.includes(`${site}/factory-kit`));
-    assert.ok(readme.includes(`${source}/product/factory`));
+    assert.doesNotMatch(readme, /\/(?:tree|blob)\/main\/(?:product\/factory|examples\/factory-onboarding\/source-preview)/);
     assert.ok(readme.includes(`${source}/examples/factory-orders`));
     for (const skill of ["codebyben-factory", "codebyben-threads", "codebyben-checkpoint"]) {
       assert.ok(readme.includes(skill));
@@ -678,13 +697,32 @@ describe("factory setup retirement", () => {
     assert.ok(visible.includes("For any software change or vague improvement goal, load and follow codebyben-factory first unless I ask otherwise."));
     assert.match(visible, /Installation alone does not guarantee activation/);
     assert.match(readme, /\[Legacy Factory CLI[^\]]*\]\(LEGACY\.md\)/);
-    const installer = "npx skills add codebyben.dev";
-    assert.ok(visible.includes(`\`\`\`bash\n${installer}\n\`\`\``));
-    assert.equal(readme.match(/\bnpx\b/g)?.length, 1);
+    const repo = "https://github.com/codebyben001/codebyben.dev";
+    const options = [...visible.matchAll(/^(\*\*(?:Default|Optional).*)\n\n```bash\n([^\n]+)\n```$/gm)];
+    assert.equal(options.length, releases.length);
+    assert.match(options[0][1], /Default.*bare host/);
+    assert.match(options[1][1], /Optional.*immutable versioned scope/);
+    assert.equal(readReleasedSitePin(), releases[1].pin);
+    let remaining = readme;
+    for (const [i, { preview, pin, installer }] of releases.entries()) {
+      const [, heading, command] = options[i];
+      assert.equal(command, installer);
+      assert.ok(heading.includes(`\`0.1.0-preview.${preview}\``));
+      assert.ok(heading.includes(`](${repo}/tree/${pin}/product/factory/skills)`));
+      assert.ok(heading.includes(`](${repo}/blob/${pin}/examples/factory-onboarding/source-preview${preview}-manifest.sha256)`));
+      remaining = remaining.replace(installer, "");
+    }
+    assert.equal(readme.match(/\bnpx\b/g)?.length, 2);
+    assert.match(visible, /bare host stays on preview\.19.*tested version-2 frozen locks/);
+    assert.match(visible, /Live installs and those restores passed with skills CLI 1\.12\.2; isolated compatibility checks with 1\.13\.1 also passed/);
+    assert.match(visible, /simulated bare-host promotion to preview\.20 rejected old version-2 root locks with both CLI versions/);
+    assert.match(visible, /Older version-1 lockfiles may fail a fresh frozen restore even without changing the source/);
+    assert.match(visible, /original bare-host or versioned source.*leave frozen checks enabled/);
+    assert.match(visible, /Preview\.20 requires explicit opt-in.*does not update existing copies automatically/);
     assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
     assert.match(visible, /Node\.js 22\.20\.0 or newer/);
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
-    assert.doesNotMatch(readme.replace(installer, ""), /factory\.mjs|install\.sh|\bnpx\b|plugin (?:install|add)|git clone/);
+    assert.doesNotMatch(remaining, /factory\.mjs|install\.sh|\bnpx\b|plugin (?:install|add)|git clone/);
     assert.ok(legacy.includes("](README.md)"));
   });
 
@@ -726,17 +764,18 @@ describe("factory setup retirement", () => {
     assert.match(trials, /rollback before any observation remains a limitation/);
   });
 
-  it("pins the hosted preview and distinguishes observed trials from the current policy", () => {
-    const pin = readReleasedSitePin();
-    const manifestPath = "examples/factory-onboarding/source-preview19-manifest.sha256";
-    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.19`/);
-    assert.ok(readme.includes(`https://github.com/codebyben001/codebyben.dev/blob/${pin}/${manifestPath}`));
+  it("distinguishes observed trials from the current policy", () => {
     const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
     assert.match(guide, /outside sources.*permitted/);
     assert.match(guide, /affected viewport.*theme.*state.*before-and-after/);
     assert.match(guide, /preserve information and actions.*behavior.*accessibility.*contrast/);
     assert.match(guide, /missing, stale or failed.*HOLD/);
     assert.match(guide, /verified generation.*observed save/);
+    assert.match(guide, /Worker checks in preview\.20[\s\S]*Before dispatch.*exact authorized project and worker checkout/);
+    assert.match(guide, /Before waiting for or collecting findings.*returned worker handle, project and checkout/);
+    assert.match(guide, /denies discovery, no worker attempt.*provider HTTP 401 after launch counts as an attempt/);
+    assert.match(guide, /required review on HOLD.*Do not retry, bypass a denial or renew credentials/);
+    assert.match(guide, /No successful autonomous cross-harness cooperation was demonstrated/);
     const trials = readme.match(/### Later source observations\n([\s\S]*?)\n## Earlier checkout comparison/)?.[1];
     assert.ok(trials);
     const base = "https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding";
@@ -761,27 +800,73 @@ describe("factory setup retirement", () => {
     assert.ok(trials.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls"));
     assert.match(trials, /Host-authored reference patches and deliberate defect mutations.*real HTTP and browser regressions/);
     assert.match(trials, /Preview\.18 was unpublished.*did not establish compliance/);
-    assert.match(trials, /No new model run validates preview\.19/);
+    assert.match(trials, /These controls are model-free and do not establish model compliance/);
+    assert.match(trials, /later bounded preview\.19 diagnostic observed Factory activation and a capability-probe attempt under a vague goal, but host approval denied the probe; successful autonomous cross-harness cooperation remains unverified/);
     assert.match(trials, /not.*general.*advantage|not.*general.*compliance/);
-
-    // Check the actual released-site checkout that CI verifies, not a local
-    // assumption about current discovery. The manifest covers source bytes only.
-    const candidate = siteCandidateRoot();
-    const manifest = readFileSync(join(candidate, manifestPath));
-    assert.equal(createHash("sha256").update(manifest).digest("hex"),
-      "25565432d866599869121787a80fa20b0facc99c975eb0b24aa6e2977e6e60dd");
-    const rows = manifest.toString("utf8").trim().split("\n");
-    assert.equal(rows.length, 9);
-    const paths = new Set();
-    for (const row of rows) {
-      const match = row.match(/^([0-9a-f]{64})  (product\/factory\/skills\/codebyben-(?:checkpoint|factory|threads)\/(?:SKILL\.md|references\/[a-z-]+\.md))$/);
-      assert.ok(match, row);
-      const [, digest, path] = match;
-      assert.equal(paths.has(path), false);
-      paths.add(path);
-      assert.equal(createHash("sha256").update(readFileSync(join(candidate, path))).digest("hex"), digest);
-    }
   });
+
+  // Compare released bytes offline. CI checks out only the current site pin,
+  // so the frozen archive and V1 files supply the historical preview.19 bytes.
+  for (const { preview, manifestSha, indexSha, archiveSha } of releases) {
+    it(`matches preview.${preview} source manifest to the full and scoped archives`, () => {
+      const candidate = siteCandidateRoot();
+      const publicDir = join(candidate, "catalog/public");
+      const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+      const files = (dir) => readdirSync(dir, { recursive: true }).filter((path) => statSync(join(dir, path)).isFile()).sort();
+      const members = (zip) => execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).trim().split("\n").sort();
+      const version = `0.1.0-preview.${preview}`;
+      const manifest = readFileSync(join(candidate, `examples/factory-onboarding/source-preview${preview}-manifest.sha256`));
+      assert.equal(sha(manifest), manifestSha);
+      const rows = manifest.toString("utf8").trim().split("\n");
+      assert.equal(rows.length, 9);
+      const digests = new Map();
+      for (const row of rows) {
+        const match = row.match(/^([0-9a-f]{64})  product\/factory\/skills\/(codebyben-(?:checkpoint|factory|threads)\/(?:SKILL\.md|references\/[a-z-]+\.md))$/);
+        assert.ok(match, row);
+        const [, digest, path] = match;
+        assert.equal(digests.has(path), false);
+        digests.set(path, digest);
+      }
+
+      const archive = join(publicDir, `codebyben-factory-${version}.zip`);
+      assert.equal(sha(readFileSync(archive)), archiveSha);
+      assert.deepEqual(members(archive), ["LICENSE", "README.md", ...Array.from(digests.keys(), (path) => `skills/${path}`)].sort());
+
+      const v1 = readFileSync(join(publicDir, ".well-known/skills/index.json"));
+      assert.equal(sha(v1), "8792814ed254ada08c3d6faed87f89f49b9437adeb12c29a055560756ea3eac0");
+      const skills = JSON.parse(v1).skills;
+      const index = ".well-known/agent-skills/index.json";
+      const scope = join(publicDir, "versions", version);
+      const scoped = readFileSync(join(scope, index));
+      assert.equal(sha(scoped), indexSha);
+      if (preview === 19) assert.deepEqual(readFileSync(join(publicDir, index)), scoped);
+
+      const entries = JSON.parse(scoped).skills;
+      assert.equal(entries.length, 3);
+      assert.deepEqual(entries.map(({ name }) => name), skills.map(({ name }) => name));
+      assert.deepEqual(files(scope), [index, ...skills.map(({ name }) => `artifacts/${name}.zip`)].sort());
+      const source = preview === 19 ? join(publicDir, ".well-known/skills") : join(candidate, "product/factory/skills");
+      const sourceFiles = [...digests.keys()];
+      if (preview === 19) sourceFiles.push("index.json");
+      assert.deepEqual(files(source), sourceFiles.sort());
+      for (const [i, { name, type, url, digest }] of entries.entries()) {
+        assert.equal(type, "archive");
+        assert.equal(url, `/versions/${version}/artifacts/${name}.zip`);
+        const zip = join(publicDir, url);
+        assert.equal(`sha256:${sha(readFileSync(zip))}`, digest, url);
+        assert.deepEqual(members(zip), skills[i].files);
+        for (const file of skills[i].files) {
+          const path = `${name}/${file}`;
+          const bytes = readFileSync(join(source, path));
+          assert.equal(sha(bytes), digests.get(path), path);
+          assert.deepEqual(execFileSync("unzip", ["-p", archive, `skills/${path}`]), bytes, path);
+          assert.deepEqual(execFileSync("unzip", ["-p", zip, file]), bytes, url);
+          digests.delete(path);
+        }
+      }
+      assert.equal(digests.size, 0);
+    });
+  }
 
   it("reads exact preview.16 and .17 public evidence from the pinned site without changing their HOLDs", () => {
     const candidate = siteCandidateRoot();

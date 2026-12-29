@@ -2,19 +2,27 @@
 
 Give your coding agent a goal in your own words. Factory guides the work from research and decisions to verified changes, using the tools the host actually provides. **You decide whether to release.**
 
-[Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Team Desk example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
-
-Current hosted release: `0.1.0-preview.19` · [Exact nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/008d82d2cb08be5569066e030b480e7939da6317/examples/factory-onboarding/source-preview19-manifest.sha256)
+[Install guide](https://factory.codebyben.dev/#install) · [Team Desk example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
 
 ## Try it in one project
 
-Open your project first, or copy the [Team Desk starter](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round2/synthetic-starter) into a fresh project. It is a synthetic local app with dated, offline source summaries; no real user data or external email. To match the corrected trial, copy the separate [read-only source index](https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round2/evaluation-research-index.md) into that project as `research/INDEX.md`. Run this from that project directory with Node.js 22.20.0 or newer.
+Open your project first, or copy the [Team Desk starter](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding/round2/synthetic-starter) into a fresh project. It is a synthetic local app with dated, offline source summaries; no real user data or external email. To match the corrected trial, copy the separate [read-only source index](https://github.com/codebyben001/codebyben.dev/blob/main/examples/factory-onboarding/round2/evaluation-research-index.md) into that project as `research/INDEX.md`. With Node.js 22.20.0 or newer, run **one** command from that project directory.
+
+**Default (bare host) `0.1.0-preview.19`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/008d82d2cb08be5569066e030b480e7939da6317/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/008d82d2cb08be5569066e030b480e7939da6317/examples/factory-onboarding/source-preview19-manifest.sha256)
 
 ```bash
 npx skills add codebyben.dev
 ```
 
-This uses [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
+**Optional (immutable versioned scope) `0.1.0-preview.20`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/d72ed177ed192fbeec9b2986a42d60c6d8f80e68/examples/factory-onboarding/source-preview20-manifest.sha256)
+
+```bash
+npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20
+```
+
+The bare host stays on preview.19 to preserve its tested version-2 frozen locks. Live installs and those restores passed with skills CLI 1.12.2; isolated compatibility checks with 1.13.1 also passed. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20 requires explicit opt-in and does not update existing copies automatically.
+
+Both commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
 Confirm the local paths shown by the installer, then reopen the project. Installation alone does not guarantee activation. If you want Factory by default, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
 
@@ -41,6 +49,12 @@ For rendered UI changes, list the affected viewport, theme and state combination
 | `codebyben-factory` | Frame the result, investigate open choices and check the integrated change. Ask for “plan only” or “work solo” to narrow the task. |
 | `codebyben-threads` | Discover actual coordination capabilities. Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
+
+### Worker checks in preview.20
+
+Before dispatch, verify the exact authorized project and worker checkout. Before waiting for or collecting findings, match the returned worker handle, project and checkout to that assignment using trusted host metadata. If the scope is unclear or differs, do not dispatch or collect findings.
+
+If the host denies discovery, no worker attempt occurred. A provider HTTP 401 after launch counts as an attempt with failed authentication. Report which happened, continue authorized work solo and keep required review on HOLD. Do not retry, bypass a denial or renew credentials. No successful autonomous cross-harness cooperation was demonstrated.
 
 ## Team Desk trials
 
@@ -70,7 +84,7 @@ Preview.16 tightened the visual handoff with deterministic source contracts at r
 
 **[Preview.17 Fieldroom activation paths](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/preview17-activation).** In one isolated run per path, the explicit request and documented project opt-in both loaded Factory and its change guide. Both passed the independent fixed checks. Neither performed native capability discovery or verified its own tests. Separate UI intent risks and unverified handoffs left both on HOLD. You can try the [pristine reservation app](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/starter) with a new goal.
 
-**[Preview.19 model-free intent controls](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls).** The new source asks for the early Start receipt and stronger intent and handoff checks. Host-authored reference patches and deliberate defect mutations demonstrate real HTTP and browser regressions for stale accepted invites, invalid raw times, unintended writes and stale editors. Preview.18 was unpublished; stronger wording alone did not establish compliance. No new model run validates preview.19.
+**[Preview.19 model-free intent controls](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls).** The new source asks for the early Start receipt and stronger intent and handoff checks. Host-authored reference patches and deliberate defect mutations demonstrate real HTTP and browser regressions for stale accepted invites, invalid raw times, unintended writes and stale editors. Preview.18 was unpublished; stronger wording alone did not establish compliance. These controls are model-free and do not establish model compliance. A later bounded preview.19 diagnostic observed Factory activation and a capability-probe attempt under a vague goal, but host approval denied the probe; successful autonomous cross-harness cooperation remains unverified.
 
 The model trials above are isolated source-copy observations, not installer trials or proof of automatic activation, autonomous collaboration, production readiness or a general quality, cost or compliance advantage.
 
