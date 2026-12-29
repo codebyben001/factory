@@ -728,8 +728,8 @@ describe("factory setup retirement", () => {
 
   it("pins the hosted preview and distinguishes observed trials from the current policy", () => {
     const pin = readReleasedSitePin();
-    const manifestPath = "examples/factory-onboarding/source-preview17-manifest.sha256";
-    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.17`/);
+    const manifestPath = "examples/factory-onboarding/source-preview19-manifest.sha256";
+    assert.match(readme, /Current hosted release: `0\.1\.0-preview\.19`/);
     assert.ok(readme.includes(`https://github.com/codebyben001/codebyben.dev/blob/${pin}/${manifestPath}`));
     const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
     assert.match(guide, /outside sources.*permitted/);
@@ -755,6 +755,13 @@ describe("factory setup retirement", () => {
     assert.match(trials, /explicit request and documented project opt-in both loaded Factory and its change guide/);
     assert.match(trials, /Neither performed native capability discovery or verified its own tests/);
     assert.match(trials, /Separate UI intent risks.*both on HOLD/);
+    assert.match(guide, /Start receipt before the first affected write.*active target and snapshot.*actual read-only coordination capability check/);
+    assert.match(guide, /known permitted equivalent; never bypass host denial/);
+    assert.match(guide, /Missing required proof leaves the task blocked even if a worker finished/);
+    assert.ok(trials.includes("https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls"));
+    assert.match(trials, /Host-authored reference patches and deliberate defect mutations.*real HTTP and browser regressions/);
+    assert.match(trials, /Preview\.18 was unpublished.*did not establish compliance/);
+    assert.match(trials, /No new model run validates preview\.19/);
     assert.match(trials, /not.*general.*advantage|not.*general.*compliance/);
 
     // Check the actual released-site checkout that CI verifies, not a local
@@ -762,7 +769,7 @@ describe("factory setup retirement", () => {
     const candidate = siteCandidateRoot();
     const manifest = readFileSync(join(candidate, manifestPath));
     assert.equal(createHash("sha256").update(manifest).digest("hex"),
-      "e56f948e0736c1ac756e093450a7f48024b1227bd1114777c5c0f268ed4bc0be");
+      "25565432d866599869121787a80fa20b0facc99c975eb0b24aa6e2977e6e60dd");
     const rows = manifest.toString("utf8").trim().split("\n");
     assert.equal(rows.length, 9);
     const paths = new Set();

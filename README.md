@@ -4,7 +4,7 @@ Give your coding agent a goal in your own words. Factory guides the work from re
 
 [Install guide](https://factory.codebyben.dev/#install) · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/main/product/factory/skills) · [Team Desk example](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding)
 
-Current hosted release: `0.1.0-preview.17` · [Exact nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/a4d652aa1caec67882ea25056576fa229fabdbde/examples/factory-onboarding/source-preview17-manifest.sha256)
+Current hosted release: `0.1.0-preview.19` · [Exact nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/008d82d2cb08be5569066e030b480e7939da6317/examples/factory-onboarding/source-preview19-manifest.sha256)
 
 ## Try it in one project
 
@@ -32,7 +32,7 @@ A small team workspace app. A broad feature request. With Factory installed in t
 
 Let the agent work it out from the project. For a smaller bug-fix example, start fresh with the [checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) and ask “Make checkout reliable.”
 
-Verify the active project and product entry point before edits or environment setup, using relevant project files and explicitly authorized external references. For nontrivial changes, check actual coordination capabilities before assigning work; the check grants no permission to launch. For stateful changes, test replay after invalidation against current effects and permissions. For material open choices, investigate the project and relevant outside sources when permitted and available. Compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
+Verify the active project and product entry point before edits or environment setup, using relevant project files and explicitly authorized external references. For consequential changes, Factory asks for a Start receipt before the first affected write: active target and snapshot, actual read-only coordination capability check (unless explicitly solo), first runnable check and baseline result or gap. This grants no permission to launch. For stateful changes, test actual user intent, persisted effects and replay after invalidation. If a test wrapper is absent, try a known permitted equivalent; never bypass host denial. Missing required proof leaves the task blocked even if a worker finished. For material open choices, investigate the project and relevant outside sources when permitted and available. Compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
 
 For rendered UI changes, list the affected viewport, theme and state combinations, inspect actual before-and-after images, preserve information and actions, and recheck behavior, accessibility and contrast. If required proof is missing, stale or failed, the affected release stays on HOLD. A verified generation needs an observed save.
 
@@ -70,7 +70,9 @@ Preview.16 tightened the visual handoff with deterministic source contracts at r
 
 **[Preview.17 Fieldroom activation paths](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/preview17-activation).** In one isolated run per path, the explicit request and documented project opt-in both loaded Factory and its change guide. Both passed the independent fixed checks. Neither performed native capability discovery or verified its own tests. Separate UI intent risks and unverified handoffs left both on HOLD. You can try the [pristine reservation app](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-fieldroom/starter) with a new goal.
 
-These are isolated source-copy observations, not installer trials or proof of automatic activation, autonomous collaboration, production readiness or a general quality, cost or compliance advantage.
+**[Preview.19 model-free intent controls](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-intent-controls).** The new source asks for the early Start receipt and stronger intent and handoff checks. Host-authored reference patches and deliberate defect mutations demonstrate real HTTP and browser regressions for stale accepted invites, invalid raw times, unintended writes and stale editors. Preview.18 was unpublished; stronger wording alone did not establish compliance. No new model run validates preview.19.
+
+The model trials above are isolated source-copy observations, not installer trials or proof of automatic activation, autonomous collaboration, production readiness or a general quality, cost or compliance advantage.
 
 ## Earlier checkout comparison (preview.12)
 
