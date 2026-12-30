@@ -40,7 +40,7 @@ These are Markdown instructions for your existing agent. There’s no Factory CL
 
 ## Start with a goal
 
-A small team workspace app. A broad feature request. With Factory installed in the Team Desk project, ask:
+In the Team Desk project, enable the project instruction above or select the local Factory skill for this request. Then ask:
 
 > Make team onboarding self-serve.
 

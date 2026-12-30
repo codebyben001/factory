@@ -674,6 +674,8 @@ describe("factory setup retirement", () => {
     assert.ok(visible.includes("$codebyben-factory"));
     assert.ok(visible.includes("@codebyben-factory"));
     assert.match(visible, /^> Make team onboarding self-serve\.$/m);
+    const firstGoal = visible.match(/## Start with a goal\n([\s\S]*?)^> Make team onboarding self-serve\.$/m)?.[1];
+    assert.match(firstGoal, /enable the project instruction above or select the local Factory skill for this request\./i);
     assert.ok(visible.includes("Make checkout reliable."));
     assert.doesNotMatch(visible, /Find the cause|spawn one independent|Wait for its findings/i);
     assert.ok(visible.includes(`${source}/examples/factory-onboarding/round2/synthetic-starter`));
