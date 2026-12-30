@@ -1,6 +1,6 @@
 ---
 name: start
-description: Explicit legacy Factory start guide. Use only when a person asks for the legacy Factory start path.
+description: Explicit legacy Factory start guide. Current Factory skills install from codebyben.dev. Use only when a person asks for the legacy Factory start path.
 disable-model-invocation: true
 ---
 
@@ -17,6 +17,8 @@ Use this only when the person explicitly asks for the legacy Factory start skill
 Ordinary requests, including “Check this change and list what you could not verify.”, route to Verify in the CodeByBen skill from `codebyben001/codebyben.dev`.
 
 If that main skill is absent, give https://codebyben.dev/plugin and stop.
+
+For the current Factory skills, give https://factory.codebyben.dev/#install and stop.
 
 Do not initialize, install, clone, or stage.
 

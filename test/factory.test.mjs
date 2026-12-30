@@ -888,6 +888,30 @@ describe("factory setup retirement", () => {
     });
   }
 
+  it("explains checkpoint setup for the published previews and the wrong install source", () => {
+    const guide = readme.match(/### Save and resume work\n([\s\S]*?)\n## Team Desk trials/)?.[1];
+    assert.ok(guide);
+    assert.match(guide, /^\.codebyben\/$/m);
+    assert.ok(guide.includes("`.codebyben/factory/<group>/g<number>.json`"));
+    assert.match(guide, /instructions only\. Nothing in them enforces those checks/);
+    const candidate = siteCandidateRoot();
+    for (const { preview } of releases) {
+      const storage = execFileSync(
+        "unzip",
+        ["-p", join(candidate, `catalog/public/codebyben-factory-0.1.0-preview.${preview}.zip`), "skills/codebyben-checkpoint/references/storage.md"],
+        { encoding: "utf8" },
+      );
+      assert.ok(storage.includes("`.codebyben/factory/<group>/g<number>.json`"));
+      assert.match(storage, /Use an ignored location or one outside a repository\. Leave ignore rules untouched\./);
+    }
+    assert.match(readme, /`codebyben001\/factory`, it finds only the two legacy guides `start` and `setup`/);
+    assert.deepEqual(readdirSync(join(root, "skills")).sort(), ["setup", "start"]);
+    for (const skill of [startSkill, setupSkill]) {
+      assert.match(skill, /^description: .*Current Factory skills install from codebyben\.dev\./m);
+      assert.ok(skill.includes("https://factory.codebyben.dev/#install"));
+    }
+  });
+
   it("reads exact preview.16 and .17 public evidence from the pinned site without changing their HOLDs", () => {
     const candidate = siteCandidateRoot();
     const path16 = "examples/factory-onboarding/preview16-activation";

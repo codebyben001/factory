@@ -28,7 +28,7 @@ npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20
 
 The bare host stays on preview.19 to preserve its tested version-2 frozen locks, using skills discovery (V2 preferred, V1 fallback). Live installs and frozen restores of preview.19, .20 and .21 passed with skills CLI 1.12.2 and 1.13.1. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20 and .21 require explicit opt-in and do not update existing copies automatically.
 
-These commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
+These commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Use one of the addresses above. If you give the skills CLI this GitHub repository, `codebyben001/factory`, it finds only the two legacy guides `start` and `setup`. Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
 Confirm the local paths shown by the installer, then reopen the project. Installation alone does not guarantee activation. If you want Factory by default, add this line once to your existing project instructions (`AGENTS.md` in Codex or OpenCode, `CLAUDE.md` in Claude Code):
 
@@ -65,6 +65,25 @@ If the host denies discovery, no worker attempt occurred. A provider HTTP 401 af
 ### Checkpoint checks in preview.21
 
 Before reading or publishing a saved checkpoint, verify the authorized project, ownership and safe directory-bound access. Keep previous-session evidence attributed, record a fresh reconciliation baseline before edits, and match every new observed claim to the current session’s actual tool results. If an earlier saved claim was incorrect, preserve the old generation and correct it in a new one. Missing safe storage or proof leaves a chat handoff or HOLD.
+
+### Save and resume work
+
+Factory keeps its handoff in chat unless you ask it to save. In preview.19, .20 and .21 a local checkpoint goes only to `.codebyben/factory/<group>/g<number>.json`. Inside a Git repository that folder must already be ignored, because the agent is told to leave ignore rules alone. Before asking for a save, add this line to your project’s `.gitignore` yourself:
+
+```gitignore
+.codebyben/
+```
+
+Then ask, for example, “Save a checkpoint for this work.” In a later session ask “Resume group orders-1 from its saved checkpoint and continue,” using the group name from your handoff. Without an ignored folder, keep the chat handoff and paste it into the next session.
+
+Before another session or agent relies on a saved checkpoint, check it yourself:
+
+- The file is at the path above and Git does not track it.
+- Each check marked `observed` matches a command that actually ran in that session, with the same result.
+- Each task marked `done` has passing proof for the current files.
+- Any required independent review that is missing keeps release on HOLD.
+
+These previews are instructions only. Nothing in them enforces those checks, and the preview.20 and .21 observations below both left checkpoint integrity on HOLD.
 
 ## Team Desk trials
 
