@@ -14,11 +14,11 @@ Use this only when the person explicitly asks for the legacy Factory start skill
 
 ## Ordinary requests
 
+If the person asks for the current Factory skills or wants Factory to implement a change, give https://factory.codebyben.dev/#install and stop.
+
 Ordinary requests, including “Check this change and list what you could not verify.”, route to Verify in the CodeByBen skill from `codebyben001/codebyben.dev`.
 
 If that main skill is absent, give https://codebyben.dev/plugin and stop.
-
-For the current Factory skills, give https://factory.codebyben.dev/#install and stop.
 
 Do not initialize, install, clone, or stage.
 

@@ -74,12 +74,12 @@ Factory keeps its handoff in chat unless you ask it to save. In preview.19, .20 
 .codebyben/
 ```
 
-Then ask, for example, “Save a checkpoint for this work.” In a later session ask “Resume group orders-1 from its saved checkpoint and continue,” using the group name from your handoff. Without an ignored folder, keep the chat handoff and paste it into the next session.
+Then ask, for example, “Save a checkpoint for this work.” In a later session ask “Resume group orders-1 from its saved checkpoint and continue,” using the group name from your handoff. A save also needs your host’s permission and private, safe file access. If either is missing, or the folder in a Git repository is not ignored, keep the chat handoff and paste it into the next session.
 
 Before another session or agent relies on a saved checkpoint, check it yourself:
 
 - The file is at the path above and Git does not track it.
-- Each check marked `observed` matches a command that actually ran in that session, with the same result.
+- Each check marked `observed` matches a tool result from that session, such as a command that actually ran, with the same outcome.
 - Each task marked `done` has passing proof for the current files.
 - Any required independent review that is missing keeps release on HOLD.
 

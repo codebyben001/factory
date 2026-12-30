@@ -908,7 +908,10 @@ describe("factory setup retirement", () => {
     assert.deepEqual(readdirSync(join(root, "skills")).sort(), ["setup", "start"]);
     for (const skill of [startSkill, setupSkill]) {
       assert.match(skill, /^description: .*Current Factory skills install from codebyben\.dev\./m);
-      assert.ok(skill.includes("https://factory.codebyben.dev/#install"));
+      assert.match(
+        skill,
+        /## Ordinary requests\n\nIf the person asks for the current Factory skills[^\n]*https:\/\/factory\.codebyben\.dev\/#install and stop\.\n\nOrdinary requests/,
+      );
     }
   });
 
