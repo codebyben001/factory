@@ -64,6 +64,15 @@ In the Team Desk project, enable the project instruction above or select the loc
 
 Let the agent work it out from the project. For a smaller bug-fix example, start fresh with the [checkout starter files](https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-orders/fixtures/starter) and ask “Make checkout reliable.”
 
+### Small local checkout example
+
+For a dependency-free first run, open a fresh project and copy `README.md` and `cart.test.mjs` from the [synthetic checkout fixture](examples/bounded-activation/preview27-explicit-selection/fixture), plus `cart.before.mjs` as `cart.mjs`. Install Factory as above. Choosing a version is not activation: pick either path below.
+
+- **Project opt-in:** Add the project instruction above, then ask `Make the checkout totals reliable.`
+- **Explicit selection:** In OpenCode, send `@codebyben-factory Make the checkout totals reliable.` without adding the project opt-in. Use your host's selector above for other agents.
+
+The recorded examples used preview.26 and .27, not the versions listed in the install guide. In each, the host passed the tests separately; the model did not run them. The agent's handoff remained HOLD. These are activation observations, not proof of installation-only activation or cross-harness cooperation. Check your own activation trace and handoff before relying on them.
+
 Verify the active project and product entry point before edits or environment setup, using relevant project files and explicitly authorized external references. For consequential changes, Factory asks for a Start receipt before the first affected write: active target and snapshot, actual read-only coordination capability check (unless explicitly solo), first runnable check and baseline result or gap. This grants no permission to launch. For stateful changes, test actual user intent, persisted effects and replay after invalidation. If a test wrapper is absent, try a known permitted equivalent; never bypass host denial. Missing required proof leaves the task blocked even if a worker finished. For material open choices, investigate the project and relevant outside sources when permitted and available. Compare plausible approaches against actual source or project evidence before dependent implementation. Record a short decision note: why the chosen approach wins, what the rejected options cost, uncertainty and the first check. Reconcile those decisions in the final handoff, integrate usable slices and verify the whole goal. A clear small fix need not carry the same research overhead.
 
 For rendered UI changes, list the affected viewport, theme and state combinations, inspect actual before-and-after images, preserve information and actions, and recheck behavior, accessibility and contrast. If required proof is missing, stale or failed, the affected release stays on HOLD. A verified generation needs an observed save.

@@ -771,6 +771,28 @@ describe("factory setup retirement", () => {
     assert.match(installGuide, /path and version actually loaded in the agent's trace or receipt; merely matching the name is not proof of activation/);
   });
 
+  it("gives first-time readers copyable activation paths with independently attributable example evidence", () => {
+    const bounded = join(root, "examples/bounded-activation");
+    const optIn = JSON.parse(readFileSync(join(bounded, "preview26-project-opt-in/receipts.json"), "utf8"));
+    const explicit = JSON.parse(readFileSync(join(bounded, "preview27-explicit-selection/receipts.json"), "utf8"));
+    const section = readme.match(/### Small local checkout example\n([\s\S]*?)\nVerify the active project/)?.[1];
+    assert.ok(section);
+    assert.match(section, /preview27-explicit-selection\/fixture/);
+    assert.match(section, /copy `README\.md` and `cart\.test\.mjs`.*`cart\.before\.mjs` as `cart\.mjs`/);
+    assert.doesNotMatch(section, /cart\.after\.mjs/);
+    assert.match(section, /choosing a version is not activation/i);
+    assert.ok(section.includes(`\`${optIn.prompt}\``));
+    assert.ok(section.includes(`\`${explicit.selector}\``));
+    assert.equal(explicit.project_opt_in, false);
+    assert.match(section, /without adding the project opt-in/);
+    const expectedOptIn = readFileSync(join(bounded, "preview26-project-opt-in/fixture/AGENTS.md"), "utf8").trim();
+    assert.ok(readme.includes(`> ${expectedOptIn}`));
+    assert.match(section, /preview\.26 and \.27, not the versions listed in the install guide/);
+    assert.match(section, /host.*tests.*model did not run/i);
+    assert.match(section, /HOLD/);
+    assert.match(section, /not.*cross-harness/);
+  });
+
   it("describes the decision gate and separates interrupted, recovered and host-assisted evidence", () => {
     const source = "https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding";
     const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];
