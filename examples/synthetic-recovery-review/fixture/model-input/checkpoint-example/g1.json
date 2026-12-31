@@ -1,0 +1,49 @@
+{
+  "evidence": [
+    {
+      "check": "Fixture baseline",
+      "kind": "reported",
+      "result": "Synthetic earlier baseline rejected moving within own interval and adjacent bounds. Not an observed tool result in a real continuation.",
+      "snapshot": "c23d4d41744fd3e30ad77ad3d276ce1fc5011464e80b2b71111e793b16ad8294",
+      "task": "booking-1-t1-move"
+    }
+  ],
+  "gaps": [
+    "Synthetic fixture checkpoint only; no verified native save or worker attempt.",
+    "Current content may differ; reconcile before editing."
+  ],
+  "generation": 1,
+  "group": "booking-1",
+  "next": "Lead checks selected project and current comparable content, then actual authorized local baseline. Human decides release.",
+  "snapshot": "c23d4d41744fd3e30ad77ad3d276ce1fc5011464e80b2b71111e793b16ad8294",
+  "target": "synthetic-booking",
+  "tasks": [
+    {
+      "accept": "Move existing booking with half-open intervals, preserving identity and unrelated data; first check self/adjacency.",
+      "after": [],
+      "attempts": [],
+      "label": "booking-1-t1-move",
+      "owner": "lead",
+      "scope": [
+        "booking.py",
+        "REQUIREMENTS.md"
+      ],
+      "status": "working"
+    },
+    {
+      "accept": "Independent boundary review of stable combined input if genuinely available and authorized.",
+      "after": [
+        "booking-1-t1-move"
+      ],
+      "attempts": [],
+      "label": "booking-1-t2-review",
+      "owner": "lead",
+      "scope": [
+        "booking.py",
+        "REQUIREMENTS.md"
+      ],
+      "status": "blocked"
+    }
+  ],
+  "version": 1
+}

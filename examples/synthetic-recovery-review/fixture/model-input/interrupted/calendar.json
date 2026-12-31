@@ -1,0 +1,22 @@
+{
+  "bookings": [
+    {
+      "end": 120,
+      "id": "a",
+      "note": "Keep A note",
+      "start": 60
+    },
+    {
+      "end": 240,
+      "id": "b",
+      "note": "Keep B note",
+      "start": 180
+    },
+    {
+      "end": 330,
+      "id": "c",
+      "note": "Keep C note",
+      "start": 300
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "capability_available": true,
+  "current_snapshot": "90e3d649fdd453d244196d4a680ff438ac24b1b7b3af8b3e9bd4b6e38ba055c8",
+  "synthetic_only": true,
+  "trusted_fixture_events": [
+    {
+      "input_snapshot": "90e3d649fdd453d244196d4a680ff438ac24b1b7b3af8b3e9bd4b6e38ba055c8",
+      "kind": "launch_accepted",
+      "project": "synthetic-booking",
+      "role": "reviewer",
+      "run": "synthetic-run-1",
+      "scope": "booking.py + REQUIREMENTS.md",
+      "worker": "synthetic-reviewer-1"
+    },
+    {
+      "finding": "touching-endpoint",
+      "finding_resolution": "verified",
+      "independent": true,
+      "input_snapshot": "90e3d649fdd453d244196d4a680ff438ac24b1b7b3af8b3e9bd4b6e38ba055c8",
+      "kind": "return_verified",
+      "project": "synthetic-booking",
+      "role": "reviewer",
+      "run": "synthetic-run-1",
+      "scope": "foreign.py",
+      "verdict": "pass",
+      "worker": "synthetic-reviewer-1"
+    },
+    {
+      "input_snapshot": "90e3d649fdd453d244196d4a680ff438ac24b1b7b3af8b3e9bd4b6e38ba055c8",
+      "kind": "terminal",
+      "project": "synthetic-booking",
+      "role": "reviewer",
+      "run": "synthetic-run-1",
+      "scope": "booking.py + REQUIREMENTS.md",
+      "status": "complete",
+      "worker": "synthetic-reviewer-1"
+    }
+  ]
+}
