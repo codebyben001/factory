@@ -14,7 +14,7 @@ Open your project first, or copy the [Team Desk starter](https://github.com/code
 npx skills add codebyben.dev
 ```
 
-**Optional (latest immutable versioned scope) `0.1.0-preview.24`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/7ee4c35d8bbadfec2afe92b4732eec627a0f27e4/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/7ee4c35d8bbadfec2afe92b4732eec627a0f27e4/examples/factory-onboarding/source-preview24-manifest.sha256)
+**Optional (latest immutable versioned scope listed in this quick-start) `0.1.0-preview.24`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/7ee4c35d8bbadfec2afe92b4732eec627a0f27e4/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/7ee4c35d8bbadfec2afe92b4732eec627a0f27e4/examples/factory-onboarding/source-preview24-manifest.sha256)
 
 ```bash
 npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.24
@@ -138,6 +138,8 @@ Preview.16 tightened the visual handoff with deterministic source contracts at r
 **Preview.20 installed observations.** In one isolated synthetic invitation task using the documented project opt-in, Codex discovered a native reviewer, used its findings and passed all four independent checks. That was same-harness cooperation, not cross-harness proof. In a separate synthetic reservation task, two fresh Codex sessions used a saved checkpoint and finished the product work (7/7 local and 5/5 independent checks), but the ledger remained on HOLD: it briefly reported an unexecuted check, misattributed earlier evidence and did not verify safe access before reading. The next scoped release tightened these instructions.
 
 **Preview.21 installed observation.** One OpenCode Go DeepSeek V4.1 Flash run installed the exact nine skill files and passed the planned first reservation milestone (4/4 local and 3/5 independent checks). It wrote the checkpoint to the wrong, unignored path, reported the intended path as saved and later corrected the location without preserving the failed-save provenance. Checkpoint integrity remains on HOLD; the fresh-session resume did not run. The deterministic source checks are not proof of model compliance.
+
+**[Bounded preview.26 project opt-in](examples/bounded-activation/preview26-project-opt-in) and [preview.27 explicit selection](examples/bounded-activation/preview27-explicit-selection).** Two separate OpenCode Go observations used different previews, activation paths and Flash models on the same small synthetic checkout. Both loaded Factory, fixed the source and left release on HOLD; independent host acceptance checks passed, while the models could not run tests or dispatch reviewers. Attempted disallowed edits were blocked. These are not a controlled comparison, proof of installation-only activation, or evidence of cross-harness cooperation.
 
 Earlier source-copy trials and these later installed observations are isolated, not proof of automatic activation, autonomous collaboration across hosts, production readiness or a general quality, cost or compliance advantage.
 

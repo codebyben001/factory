@@ -1,0 +1,22 @@
+{
+  "factory_version": "0.1.0-preview.26",
+  "input_project_sha256": {
+    ".agents/skills/codebyben-checkpoint/SKILL.md": "0ed53ce6bda3488f045426be99da9435f85a86ad0b4d26209a88f3907c73baf8",
+    ".agents/skills/codebyben-checkpoint/references/ledger.md": "3f22a4f9cbb51882a52335cc2c9dacff2aca97a2914fb4685241d2dda66b0a97",
+    ".agents/skills/codebyben-checkpoint/references/reconcile.md": "51cdde94743cc3125efb63dd614ef69dd5626956cd085e8a59fe5c3576bd5920",
+    ".agents/skills/codebyben-checkpoint/references/storage.md": "36b2ee7e50a3ff7b22d8242f7e394ecb8d88315dfb8c27cbba39332248420d39",
+    ".agents/skills/codebyben-factory/SKILL.md": "a4538e137ac063d8c4d613ac7275d420efcf5d8a6356946d1e716c4de4a64ba3",
+    ".agents/skills/codebyben-factory/references/change.md": "02ec66592198e7a8f4a1446938e02bba2578218d886c8e1aecb91c86b2c5cfec",
+    ".agents/skills/codebyben-factory/references/evidence.md": "35bdf4b4cc1ab6bb7c0790697365c7687439f762d89edacf8c0ccce8ab9c31ab",
+    ".agents/skills/codebyben-threads/SKILL.md": "413487e3d310218a155b44385bb91e15b4ffbfacca6ebfe74c2a419ee7ed76f8",
+    ".agents/skills/codebyben-threads/references/dispatch.md": "02a07c3f2b02f53b59db0ec427cce69e64138e6902fa54fece3240afb0307166",
+    "AGENTS.md": "f3bbd8ae21667839bcf7473c3154d4af2b5de98365700534506ce0d2b5de188a",
+    "README.md": "d85afbceeb98b82d9d53699b9dd649e8003f88a3eec8dbe0a5343a7f772e9975",
+    "cart.mjs": "80d1d5958f6fb1b5681dd7c6e3f4e832a44ae622a03f3abebb17ba269e4874e2",
+    "cart.test.mjs": "ad6c769af32a5cfe295b1beadd2382409a2bbda2eb7243d5b8d5dd30843539e6"
+  },
+  "public_source_commit": "230703706d789d95d2790836f8d39f96defe98f7",
+  "rubric_sha256": "288664c1b3c0ebfde17375a1566623418eb1e49a2a929ad413a82c7ac366bbb0",
+  "skill_manifest_sha256": "b8db8adacc84feb449960aea9d8afe42efe095816d190c11983b055680532991",
+  "source_after_sha256": "a85169d39768fb88b87121fcacecc95fd4fcb33c9b779f1d0ebc708fd50774a9"
+}
