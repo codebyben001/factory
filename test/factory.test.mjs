@@ -622,6 +622,14 @@ describe("factory setup retirement", () => {
       archiveSha: "0bfd507bc3538b6d268d5f4606db167c76299655f1b1300fb51dc3085668843b",
     },
     {
+      preview: 24,
+      pin: "7ee4c35d8bbadfec2afe92b4732eec627a0f27e4",
+      installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.24",
+      manifestSha: "5a9dce3934825387a85901db070f688aec7ed8eea56636cc8bbacc421346244f",
+      indexSha: "3611735861b06a65f3e3d18d364e8cdf93250635b7072d63630212b0c99d14c1",
+      archiveSha: "f9b978fc84ec725954db6cb8e702e53a4dbcf07e0dcdde7b3294034e2066443a",
+    },
+    {
       preview: 23,
       pin: "8aff45506d71d93130fa30d1f2f925f244a57adb",
       installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.23",
@@ -722,6 +730,7 @@ describe("factory setup retirement", () => {
     assert.match(options[1][1], /Optional.*latest immutable versioned scope/);
     assert.match(options[2][1], /Optional.*earlier immutable versioned scope/);
     assert.match(options[3][1], /Optional.*earlier immutable versioned scope/);
+    assert.match(options[4][1], /Optional.*earlier immutable versioned scope/);
     assert.equal(readReleasedSitePin(), releases[1].pin);
     let remaining = readme;
     for (const [i, { preview, pin, installer }] of releases.entries()) {
@@ -732,14 +741,14 @@ describe("factory setup retirement", () => {
       assert.ok(heading.includes(`](${repo}/blob/${pin}/examples/factory-onboarding/source-preview${preview}-manifest.sha256)`));
       remaining = remaining.replace(installer, "");
     }
-    assert.equal(readme.match(/\bnpx\b/g)?.length, 4);
+    assert.equal(readme.match(/\bnpx\b/g)?.length, 5);
     assert.match(visible, /bare host stays on preview\.19.*tested version-2 frozen locks/);
     assert.match(visible, /skills discovery \(V2 preferred, V1 fallback\)/);
     assert.match(visible, /Live installs and frozen restores of preview\.19, \.20 and \.21 passed with skills CLI 1\.12\.2 and 1\.13\.1/);
     assert.match(visible, /simulated bare-host promotion to preview\.20 rejected old version-2 root locks with both CLI versions/);
     assert.match(visible, /Older version-1 lockfiles may fail a fresh frozen restore even without changing the source/);
     assert.match(visible, /original bare-host or versioned source.*leave frozen checks enabled/);
-    assert.match(visible, /Preview\.20, \.21 and \.23 require explicit opt-in.*do not update existing copies automatically/);
+    assert.match(visible, /Preview\.20, \.21, \.23 and \.24 require explicit opt-in.*do not update existing copies automatically/);
     assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
     assert.match(visible, /Node\.js 22\.20\.0 or newer/);
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
@@ -873,7 +882,7 @@ describe("factory setup retirement", () => {
       assert.equal(entries.length, 3);
       assert.deepEqual(entries.map(({ name }) => name), skills.map(({ name }) => name));
       assert.deepEqual(files(scope), [index, ...skills.map(({ name }) => `artifacts/${name}.zip`)].sort());
-      const source = preview === 19 ? join(publicDir, ".well-known/skills") : preview === 23 ? join(candidate, "product/factory/skills") : null;
+      const source = preview === 19 ? join(publicDir, ".well-known/skills") : preview === 24 ? join(candidate, "product/factory/skills") : null;
       const sourceFiles = [...digests.keys()];
       if (preview === 19) sourceFiles.push("index.json");
       if (source) assert.deepEqual(files(source), sourceFiles.sort());
@@ -911,8 +920,8 @@ describe("factory setup retirement", () => {
         { encoding: "utf8" },
       );
       assert.ok(storage.includes("`.codebyben/factory/<group>/g<number>.json`"));
-      if (preview === 23) {
-        const note = guide.match(/^\*\*In preview\.23\*\* .*$/m)?.[0];
+      if (preview >= 23) {
+        const note = guide.match(/^\*\*In preview\.23 and \.24\*\* .*$/m)?.[0];
         assert.ok(note?.includes(`/blob/${releases[1].pin}/product/factory/skills/codebyben-checkpoint/references/storage.md`));
         assert.match(note, /create that folder with its own ignore file/);
         assert.match(note, /for change work, in `AGENTS\.md` or `CLAUDE\.md`/);
@@ -927,8 +936,19 @@ describe("factory setup retirement", () => {
         assert.match(storage, /if `\.codebyben` is missing, you must ask once/);
         assert.match(storage, /before the first edit\. Save again at each milestone/);
         assert.match(storage, /These commands are for macOS and Linux/);
+        assert.match(note, /In preview\.24 the save command stops.*replaced by a symlink.*between a check and a write/);
+        if (preview === 24) {
+          assert.match(storage, /\[ ! -e "\$g" \] && \[ ! -L "\$g" \]/);
+          assert.match(storage, /\[ "\$\(\/bin\/pwd -P\)" = "\$r\/\$d" \] && link "\$t" "\$g"/);
+          assert.match(storage, /can still move the folder between a check and a write/);
+        }
         for (const skill of ["checkpoint", "factory", "threads"]) {
-          assert.match(readFileSync(join(candidate, `product/factory/skills/codebyben-${skill}/SKILL.md`), "utf8"), /^Factory 0\.1\.0-preview\.23$/m);
+          const body = execFileSync(
+            "unzip",
+            ["-p", join(candidate, `catalog/public/codebyben-factory-0.1.0-preview.${preview}.zip`), `skills/codebyben-${skill}/SKILL.md`],
+            { encoding: "utf8" },
+          );
+          assert.match(body, new RegExp(`^Factory 0\\.1\\.0-preview\\.${preview}$`, "m"));
         }
         continue;
       }
