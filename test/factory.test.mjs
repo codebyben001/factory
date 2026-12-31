@@ -756,6 +756,21 @@ describe("factory setup retirement", () => {
     assert.ok(legacy.includes("](README.md)"));
   });
 
+  it("keeps the optional project activation tied to the selected local copy, not a duplicate name", () => {
+    const installGuide = readme.match(/Confirm the local paths shown by the installer[\s\S]*?## Start with a goal/)?.[0];
+    assert.ok(installGuide);
+    assert.ok(installGuide.includes("For any software change or vague improvement goal, load and follow codebyben-factory first unless I ask otherwise."));
+    assert.match(installGuide, /optionally add this second line/);
+    assert.match(installGuide, /installer's confirmed project-relative paths and the version you chose/);
+    assert.ok(installGuide.includes("`<project-relative skills directory>` at metadata version `<selected version>`"));
+    assert.match(installGuide, /Before the first affected write, load and check the local `codebyben-factory\/SKILL\.md`/);
+    assert.match(installGuide, /required companions from that same directory and check their versions/);
+    assert.match(installGuide, /missing, mismatched, ambiguous or resolves outside this project, stop Factory-managed changes and ask/);
+    assert.match(installGuide, /Do not silently substitute another copy by name/);
+    assert.match(installGuide, /activation guidance, not an enforced host access boundary/);
+    assert.match(installGuide, /path and version actually loaded in the agent's trace or receipt; merely matching the name is not proof of activation/);
+  });
+
   it("describes the decision gate and separates interrupted, recovered and host-assisted evidence", () => {
     const source = "https://github.com/codebyben001/codebyben.dev/tree/main/examples/factory-onboarding";
     const guide = readme.match(/## Start with a goal\n([\s\S]*?)\n## Team Desk trials/)?.[1];

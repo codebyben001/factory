@@ -46,6 +46,12 @@ Confirm the local paths shown by the installer, then reopen the project. Install
 
 > For any software change or vague improvement goal, load and follow codebyben-factory first unless I ask otherwise.
 
+If the host has multiple copies with the same skill name, optionally add this second line to bind that opt-in to your intended project copy. Replace both placeholders using the installer's confirmed project-relative paths and the version you chose (for example, `.agents/skills` only if all three installed there):
+
+> Use the Factory skills in `<project-relative skills directory>` at metadata version `<selected version>`. Before the first affected write, load and check the local `codebyben-factory/SKILL.md`; load required companions from that same directory and check their versions. If a copy is missing, mismatched, ambiguous or resolves outside this project, stop Factory-managed changes and ask. Do not silently substitute another copy by name.
+
+This is activation guidance, not an enforced host access boundary. Confirm the path and version actually loaded in the agent's trace or receipt; merely matching the name is not proof of activation.
+
 If your agent doesn't pick it up, select `$codebyben-factory` in **Codex CLI**, `/codebyben-factory` in **Claude Code** or `@codebyben-factory` in **OpenCode**. In T3 Code, skill access depends on the connected agent. Choose the copy from your project.
 
 These are Markdown instructions for your existing agent. There’s no Factory CLI to install or installer dependency to keep. Your host supplies the tools, permissions and model, which may run remotely.
