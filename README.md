@@ -14,7 +14,13 @@ Open your project first, or copy the [Team Desk starter](https://github.com/code
 npx skills add codebyben.dev
 ```
 
-**Optional (latest immutable versioned scope) `0.1.0-preview.21`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/examples/factory-onboarding/source-preview21-manifest.sha256)
+**Optional (latest immutable versioned scope) `0.1.0-preview.23`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/8aff45506d71d93130fa30d1f2f925f244a57adb/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/8aff45506d71d93130fa30d1f2f925f244a57adb/examples/factory-onboarding/source-preview23-manifest.sha256)
+
+```bash
+npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.23
+```
+
+**Optional (earlier immutable versioned scope) `0.1.0-preview.21`** · [Skill source](https://github.com/codebyben001/codebyben.dev/tree/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/product/factory/skills) · [Nine-file source manifest](https://github.com/codebyben001/codebyben.dev/blob/7fbbe4861bbc9a589ce70cdf4de4f08456e1477a/examples/factory-onboarding/source-preview21-manifest.sha256)
 
 ```bash
 npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.21
@@ -26,7 +32,7 @@ npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.21
 npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.20
 ```
 
-The bare host stays on preview.19 to preserve its tested version-2 frozen locks, using skills discovery (V2 preferred, V1 fallback). Live installs and frozen restores of preview.19, .20 and .21 passed with skills CLI 1.12.2 and 1.13.1. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20 and .21 require explicit opt-in and do not update existing copies automatically.
+The bare host stays on preview.19 to preserve its tested version-2 frozen locks, using skills discovery (V2 preferred, V1 fallback). Live installs and frozen restores of preview.19, .20 and .21 passed with skills CLI 1.12.2 and 1.13.1. A simulated bare-host promotion to preview.20 rejected old version-2 root locks with both CLI versions. Older version-1 lockfiles may fail a fresh frozen restore even without changing the source. Keep the original bare-host or versioned source and leave frozen checks enabled. Preview.20, .21 and .23 require explicit opt-in and do not update existing copies automatically.
 
 These commands use [Vercel’s skills CLI](https://github.com/vercel-labs/skills). Use one of the addresses above. If you give the skills CLI this GitHub repository, `codebyben001/factory`, it finds only the two legacy guides `start` and `setup`. Review the three skills, select your coding agent and choose project scope. Install all three together. Compare any existing copies before replacing them.
 
@@ -56,7 +62,7 @@ For rendered UI changes, list the affected viewport, theme and state combination
 | `codebyben-threads` | Discover actual coordination capabilities. Default to one distinct worker over a group’s lifetime, reserved for warranted review. Leave required independence pending if the host can’t launch a worker. |
 | `codebyben-checkpoint` | Get a handoff in chat or compare a prior handoff with the current files. |
 
-### Worker checks in preview.20 and .21
+### Worker checks in preview.20, .21 and .23
 
 Before dispatch, verify the exact authorized project and worker checkout. Before waiting for or collecting findings, match the returned worker handle, project and checkout to that assignment using trusted host metadata. If the scope is unclear or differs, do not dispatch or collect findings.
 
@@ -68,13 +74,15 @@ Before reading or publishing a saved checkpoint, verify the authorized project, 
 
 ### Save and resume work
 
-Factory keeps its handoff in chat unless you ask it to save. In preview.19, .20 and .21 a local checkpoint goes only to `.codebyben/factory/<group>/g<number>.json`. Inside a Git repository that folder must already be ignored, because the agent is told to leave ignore rules alone. Before asking for a save, add this line to your project’s `.gitignore` yourself:
+In preview.19, .20 and .21, Factory keeps its handoff in chat unless you ask it to save, and a local checkpoint goes only to `.codebyben/factory/<group>/g<number>.json`. Inside a Git repository that folder must already be ignored, because the agent is told to leave ignore rules alone. Before asking for a save, add this line to your project’s `.gitignore` yourself:
 
 ```gitignore
 .codebyben/
 ```
 
 Then ask, for example, “Save a checkpoint for this work.” In a later session ask “Resume group orders-1 from its saved checkpoint and continue,” using the group name from your handoff. A save also needs your host’s permission and private, safe file access. If either is missing, or the folder in a Git repository is not ignored, keep the chat handoff and paste it into the next session.
+
+**In preview.23** the [storage instructions](https://github.com/codebyben001/codebyben.dev/blob/8aff45506d71d93130fa30d1f2f925f244a57adb/product/factory/skills/codebyben-checkpoint/references/storage.md) keep the same path and let the agent create that folder with its own ignore file, so the manual step above is optional. They ask the agent to save when you request it in your prompt or, for change work, in `AGENTS.md` or `CLAUDE.md`. For other multi-step changes, the agent is asked to save by default if private, ignored storage exists, or to ask you once if `.codebyben` is missing. When saving multi-step work, it should save before the first edit and again at milestones. Chat-only, plan-only and status requests never save. The commands are for macOS and Linux, and each skill shows its release number under its title.
 
 Before another session or agent relies on a saved checkpoint, check it yourself:
 

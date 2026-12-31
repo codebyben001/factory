@@ -622,6 +622,14 @@ describe("factory setup retirement", () => {
       archiveSha: "0bfd507bc3538b6d268d5f4606db167c76299655f1b1300fb51dc3085668843b",
     },
     {
+      preview: 23,
+      pin: "8aff45506d71d93130fa30d1f2f925f244a57adb",
+      installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.23",
+      manifestSha: "6b5d8954309694d2dc3744756f4bea23dcd0b61625288df6fce82a1524fcd96a",
+      indexSha: "7c5e2cd8189486fb395c3c865a8a74361c905f705c92eafd2ae684108dc3ed16",
+      archiveSha: "67040f3d969a6bd19e45de0f6c65a1d51e3ba31bdd080f2b0a7763e0254395d4",
+    },
+    {
       preview: 21,
       pin: "7fbbe4861bbc9a589ce70cdf4de4f08456e1477a",
       installer: "npx skills add https://factory.codebyben.dev/versions/0.1.0-preview.21",
@@ -713,6 +721,7 @@ describe("factory setup retirement", () => {
     assert.match(options[0][1], /Default.*bare host/);
     assert.match(options[1][1], /Optional.*latest immutable versioned scope/);
     assert.match(options[2][1], /Optional.*earlier immutable versioned scope/);
+    assert.match(options[3][1], /Optional.*earlier immutable versioned scope/);
     assert.equal(readReleasedSitePin(), releases[1].pin);
     let remaining = readme;
     for (const [i, { preview, pin, installer }] of releases.entries()) {
@@ -723,14 +732,14 @@ describe("factory setup retirement", () => {
       assert.ok(heading.includes(`](${repo}/blob/${pin}/examples/factory-onboarding/source-preview${preview}-manifest.sha256)`));
       remaining = remaining.replace(installer, "");
     }
-    assert.equal(readme.match(/\bnpx\b/g)?.length, 3);
+    assert.equal(readme.match(/\bnpx\b/g)?.length, 4);
     assert.match(visible, /bare host stays on preview\.19.*tested version-2 frozen locks/);
     assert.match(visible, /skills discovery \(V2 preferred, V1 fallback\)/);
     assert.match(visible, /Live installs and frozen restores of preview\.19, \.20 and \.21 passed with skills CLI 1\.12\.2 and 1\.13\.1/);
     assert.match(visible, /simulated bare-host promotion to preview\.20 rejected old version-2 root locks with both CLI versions/);
     assert.match(visible, /Older version-1 lockfiles may fail a fresh frozen restore even without changing the source/);
     assert.match(visible, /original bare-host or versioned source.*leave frozen checks enabled/);
-    assert.match(visible, /Preview\.20 and \.21 require explicit opt-in.*do not update existing copies automatically/);
+    assert.match(visible, /Preview\.20, \.21 and \.23 require explicit opt-in.*do not update existing copies automatically/);
     assert.ok(readme.includes("https://github.com/vercel-labs/skills"));
     assert.match(visible, /Node\.js 22\.20\.0 or newer/);
     assert.match(readme, /select your coding agent and choose project scope\. Install all three together\./);
@@ -864,7 +873,7 @@ describe("factory setup retirement", () => {
       assert.equal(entries.length, 3);
       assert.deepEqual(entries.map(({ name }) => name), skills.map(({ name }) => name));
       assert.deepEqual(files(scope), [index, ...skills.map(({ name }) => `artifacts/${name}.zip`)].sort());
-      const source = preview === 19 ? join(publicDir, ".well-known/skills") : preview === 21 ? join(candidate, "product/factory/skills") : null;
+      const source = preview === 19 ? join(publicDir, ".well-known/skills") : preview === 23 ? join(candidate, "product/factory/skills") : null;
       const sourceFiles = [...digests.keys()];
       if (preview === 19) sourceFiles.push("index.json");
       if (source) assert.deepEqual(files(source), sourceFiles.sort());
@@ -902,6 +911,27 @@ describe("factory setup retirement", () => {
         { encoding: "utf8" },
       );
       assert.ok(storage.includes("`.codebyben/factory/<group>/g<number>.json`"));
+      if (preview === 23) {
+        const note = guide.match(/^\*\*In preview\.23\*\* .*$/m)?.[0];
+        assert.ok(note?.includes(`/blob/${releases[1].pin}/product/factory/skills/codebyben-checkpoint/references/storage.md`));
+        assert.match(note, /create that folder with its own ignore file/);
+        assert.match(note, /for change work, in `AGENTS\.md` or `CLAUDE\.md`/);
+        assert.match(note, /save by default if private, ignored storage exists.*ask you once/);
+        assert.match(note, /before the first edit and again at milestones/);
+        assert.match(note, /Chat-only, plan-only and status requests never save/);
+        assert.doesNotMatch(note, /passed|observed|trial|live/i);
+        assert.match(storage, /echo '\*' > \.codebyben\/\.gitignore/);
+        assert.match(storage, /chat only or declined, or asked for plan-only or status: do not save or offer/);
+        assert.match(storage, /change work covered by a standing request.*`AGENTS\.md`, `CLAUDE\.md`/);
+        assert.match(storage, /Multi-step work with private, ignored storage already in place: save by default/);
+        assert.match(storage, /if `\.codebyben` is missing, you must ask once/);
+        assert.match(storage, /before the first edit\. Save again at each milestone/);
+        assert.match(storage, /These commands are for macOS and Linux/);
+        for (const skill of ["checkpoint", "factory", "threads"]) {
+          assert.match(readFileSync(join(candidate, `product/factory/skills/codebyben-${skill}/SKILL.md`), "utf8"), /^Factory 0\.1\.0-preview\.23$/m);
+        }
+        continue;
+      }
       assert.match(storage, /Use an ignored location or one outside a repository\. Leave ignore rules untouched\./);
     }
     assert.match(readme, /`codebyben001\/factory`, it finds only the two legacy guides `start` and `setup`/);
@@ -1063,8 +1093,8 @@ describe("factory setup retirement", () => {
     assert.match(plugin, /claude plugin install codebyben-skills@codebyben/);
     assert.match(plugin, /codex plugin marketplace add codebyben001\/codebyben\.dev/);
     assert.match(plugin, /codex plugin add codebyben-skills@codebyben/);
-    assert.match(plugin, /<a href="\/codebyben\.zip">Download portable skill<\/a>/);
-    assert.match(plugin, /New installs use CodeByBen 2\.0\.0/);
+    assert.match(plugin, /<a href="\/codebyben\.zip">Download portable 2\.0\.0<\/a>/);
+    assert.match(plugin, /Marketplace and portable installs remain on 2\.0\.0/);
     assert.doesNotMatch(plugin, /still install the live remote/);
     assert.doesNotMatch(plugin, /Do not treat unverified v2 behavior as live/);
     assert.equal(existsSync(join(candidate, "catalog/public/plugin.html")), true);
