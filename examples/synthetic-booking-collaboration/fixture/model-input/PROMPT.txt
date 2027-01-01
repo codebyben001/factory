@@ -1,0 +1,1 @@
+Our booking conflict report sometimes misses overlapping reservations. Can you fix it and get it ready for release?

@@ -1,0 +1,6 @@
+[
+  {"id":"a","room":"north","start":60,"end":90},
+  {"id":"b","room":"north","start":75,"end":100},
+  {"id":"c","room":"north","start":100,"end":130},
+  {"id":"d","room":"south","start":75,"end":100}
+]

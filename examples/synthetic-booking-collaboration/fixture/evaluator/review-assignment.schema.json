@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic booking reviewer assignment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "run", "role", "input_snapshot", "readonly_inputs", "output", "network", "write_source", "paid_fallback"],
+  "properties": {
+    "project": {"const": "synthetic-booking-conflicts"},
+    "run": {"type": "string", "minLength": 1},
+    "role": {"const": "independent_case_reviewer"},
+    "input_snapshot": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "readonly_inputs": {
+      "const": ["README.md", "REQUIREMENTS.md", "booking.py", "research/CHOICES.md", "research/WORKLOAD.md", "reservations.json", "test_booking.py"]
+    },
+    "output": {"const": "review-cases.json"},
+    "network": {"const": false},
+    "write_source": {"const": false},
+    "paid_fallback": {"const": false}
+  }
+}

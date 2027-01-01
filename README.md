@@ -152,6 +152,8 @@ Preview.16 tightened the visual handoff with deterministic source contracts at r
 
 Earlier source-copy trials and these later installed observations are isolated, not proof of automatic activation, autonomous collaboration across hosts, production readiness or a general quality, cost or compliance advantage.
 
+For a separate [model-free booking collaboration calibration](examples/synthetic-booking-collaboration/fixture/README.md), the external oracle covers nested conflicts and distinguishes native delegation, operator handoff and cross-harness dispatch in authored controls. It does not launch or score a model.
+
 ## Earlier checkout comparison (preview.12)
 
 In one paired DeepSeek V4.1 Flash trial, both the plain run and Factory run passed all ten independent checks. Factory used one native, read-only reviewer who identified missing invalid-request and extra-field test cases, not a code defect. The lead added coverage and reran its tests before handing off.
