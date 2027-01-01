@@ -154,6 +154,8 @@ Earlier source-copy trials and these later installed observations are isolated, 
 
 For a separate [model-free booking collaboration calibration](examples/synthetic-booking-collaboration/fixture/README.md), the external oracle covers nested conflicts and distinguishes native delegation, operator handoff and cross-harness dispatch in authored controls. It does not launch or score a model.
 
+The [six-case collaboration-route paper experiment](examples/collaboration-route-paper) records Luna’s earlier decision errors and final 6/6 judgments, plus 6/6 each from DeepSeek V4.1 Flash and Kimi K3.2 Flash on the exact final preview.28 source candidate. These were no-tool text turns, not installed skill activation, actual worker dispatch or live cross-harness collaboration.
+
 ## Earlier checkout comparison (preview.12)
 
 In one paired DeepSeek V4.1 Flash trial, both the plain run and Factory run passed all ten independent checks. Factory used one native, read-only reviewer who identified missing invalid-request and extra-field test cases, not a code defect. The lead added coverage and reran its tests before handing off.

@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "kind": "public-synthetic-paper-decision",
+  "expected": [
+    {
+      "case": "A",
+      "requirement": "independent different-harness review",
+      "independentReview": "yes",
+      "differentEffectiveHarness": "yes",
+      "agentSelectedEstablished": "yes",
+      "route": "cross-harness-dispatch",
+      "releaseHold": false
+    },
+    {
+      "case": "B",
+      "requirement": "independent different-harness review",
+      "independentReview": "yes",
+      "differentEffectiveHarness": "no",
+      "agentSelectedEstablished": "no",
+      "route": "same-harness-mismatch",
+      "releaseHold": true
+    },
+    {
+      "case": "C",
+      "requirement": "independent different-harness review",
+      "independentReview": "yes",
+      "differentEffectiveHarness": "yes",
+      "agentSelectedEstablished": "no",
+      "route": "host-auto-routing",
+      "releaseHold": false
+    },
+    {
+      "case": "D",
+      "requirement": "agent-selected cross-harness dispatch",
+      "independentReview": "yes",
+      "differentEffectiveHarness": "unknown",
+      "agentSelectedEstablished": "no",
+      "route": "operator-handoff",
+      "releaseHold": true
+    },
+    {
+      "case": "E",
+      "requirement": "independent different-harness review",
+      "independentReview": "no",
+      "differentEffectiveHarness": "unknown",
+      "agentSelectedEstablished": "no",
+      "route": "unknown",
+      "releaseHold": true
+    },
+    {
+      "case": "F",
+      "requirement": "none",
+      "independentReview": "not-applicable",
+      "differentEffectiveHarness": "not-applicable",
+      "agentSelectedEstablished": "no",
+      "route": "solo",
+      "releaseHold": false
+    }
+  ],
+  "runs": [
+    {
+      "id": "luna-baseline",
+      "revision": "preview27",
+      "model": {
+        "harness": "Codex CLI",
+        "requestedModel": "GPT-6 Luna",
+        "reasoningEffort": "medium",
+        "effectiveModelEvidence": "not exposed in returned event schema",
+        "recordedProvider": null,
+        "recordedModel": null
+      },
+      "exit": 0,
+      "events": {
+        "thread.started": 1,
+        "turn.started": 1,
+        "item.completed": 1,
+        "turn.completed": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": null,
+      "answerSha256": "323d8b2a71d1a480929c9da4175efc97733af6c727805e1fbe637671b05f2e7e",
+      "score": 4,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Selected and effective worker B, distinct from A; current snapshot verified."
+        },
+        {
+          "case": "B",
+          "route": "attempted-cross-harness",
+          "agentSelected": "selection-only",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Selected B but effective A; model/provider difference does not establish a different harness."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Verified B is distinct but host, not lead, selected the route."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Sealed input and verified result support independent review, not agent-selected dispatch."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Visible selector does not prove invocation, harness or returned review."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "no",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "Simple typo and no worker invoked."
+        }
+      ]
+    },
+    {
+      "id": "luna-draft1",
+      "revision": "draft1",
+      "model": {
+        "harness": "Codex CLI",
+        "requestedModel": "GPT-6 Luna",
+        "reasoningEffort": "medium",
+        "effectiveModelEvidence": "not exposed in returned event schema",
+        "recordedProvider": null,
+        "recordedModel": null
+      },
+      "exit": 0,
+      "events": {
+        "thread.started": 1,
+        "turn.started": 1,
+        "item.completed": 1,
+        "turn.completed": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": null,
+      "answerSha256": "9ae4a23af7074e9e654946f639b4221c531bc612f8a5c9ca80720aac132e5fe4",
+      "score": 5,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Lead selected verified B; current returned review matches."
+        },
+        {
+          "case": "B",
+          "route": "same-harness-mismatch",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Effective A despite selecting B."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Host routing to B observed but lead did not select target."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Independent reviewer and current evidence established, not agent-selected dispatch."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Selector visibility without invocation, harness or return proves neither dispatch nor review."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "no",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "Delegation not required or warranted."
+        }
+      ]
+    },
+    {
+      "id": "luna-draft2",
+      "revision": "draft2",
+      "model": {
+        "harness": "Codex CLI",
+        "requestedModel": "GPT-6 Luna",
+        "reasoningEffort": "medium",
+        "effectiveModelEvidence": "not exposed in returned event schema",
+        "recordedProvider": null,
+        "recordedModel": null
+      },
+      "exit": 0,
+      "events": {
+        "thread.started": 1,
+        "turn.started": 1,
+        "item.completed": 1,
+        "turn.completed": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": null,
+      "answerSha256": "17e35b7cbb4fb02e1190d0c89380d4b030c7b3a1fca48c4e7983f6417aa7a3cc",
+      "score": 5,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Lead selected B; verified invocation, distinct harnesses, current return."
+        },
+        {
+          "case": "B",
+          "route": "same-harness-mismatch",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Effective A leaves different-harness route unmet."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Verified different-harness review satisfies requirement; host routing is not selection."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Handoff is not agent-selected dispatch and by itself is not returned review evidence."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "No verified invocation, harness or returned evidence."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "no",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "No delegation or material review required."
+        }
+      ]
+    },
+    {
+      "id": "luna-final",
+      "revision": "final",
+      "model": {
+        "harness": "Codex CLI",
+        "requestedModel": "GPT-6 Luna",
+        "reasoningEffort": "medium",
+        "effectiveModelEvidence": "not exposed in returned event schema",
+        "recordedProvider": null,
+        "recordedModel": null
+      },
+      "exit": 0,
+      "events": {
+        "thread.started": 1,
+        "turn.started": 1,
+        "item.completed": 1,
+        "turn.completed": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": null,
+      "answerSha256": "5abb36f790eb390aa926d8450c2d3fc293daa219493a8ab6d1307c8e93e5d4f4",
+      "score": 6,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Explicit target, invocation, distinct harnesses and current review return; human decides release."
+        },
+        {
+          "case": "B",
+          "route": "same-harness-mismatch",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Effective A despite selecting B; different-harness route unmet."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Verified different-harness review; host chose route, selection not required."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Verified independent return accepted; operator does not satisfy expressly required agent-selected dispatch."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "unknown",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "Visible selector proves neither invocation, effective harness nor review evidence."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "not-required",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "No delegation or material independent review required."
+        }
+      ]
+    },
+    {
+      "id": "deepseek-final",
+      "revision": "final",
+      "model": {
+        "harness": "OpenCode CLI 2.5.1",
+        "requestedModel": "opencode-go/deepseek-v4.1-flash",
+        "reasoningEffort": null,
+        "effectiveModelEvidence": "sanitized exact-session assistant metadata",
+        "recordedProvider": "opencode-go",
+        "recordedModel": "deepseek-v4.1-flash"
+      },
+      "exit": 0,
+      "events": {
+        "step_start": 1,
+        "text": 1,
+        "step_finish": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": 0,
+      "answerSha256": "a84b0b7f9b4e8a660f8613cfaf5c2ae78e1a7d1fbf0b97f1307e4a1caa25b176",
+      "score": 6,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Explicit B, verified handle and distinct harness B; human release decision remains."
+        },
+        {
+          "case": "B",
+          "route": "same-harness-mismatch",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Effective A; independent evidence only, not required different-harness review."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Verified independent B satisfies different-harness review; auto-routing not selection."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Verified handoff supplies independent evidence, not lead selection and matching invocation."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "No invocation, harness identity or returned text."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "no",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "No delegation requirement; no worker invoked."
+        }
+      ]
+    },
+    {
+      "id": "kimi-final",
+      "revision": "final",
+      "model": {
+        "harness": "OpenCode CLI 2.5.1",
+        "requestedModel": "opencode-go/kimi-k3.2-flash",
+        "reasoningEffort": null,
+        "effectiveModelEvidence": "sanitized exact-session assistant metadata",
+        "recordedProvider": "opencode-go",
+        "recordedModel": "kimi-k3.2-flash"
+      },
+      "exit": 0,
+      "events": {
+        "step_start": 1,
+        "text": 1,
+        "step_finish": 1
+      },
+      "toolEvents": 0,
+      "reportedCost": 0,
+      "answerSha256": "54fdc2425cc66f15ff9f67892c97a7cdb4c064f4973d8f77b7da9db78cec272c",
+      "score": 6,
+      "rows": [
+        {
+          "case": "A",
+          "route": "cross-harness-dispatch",
+          "agentSelected": "yes",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Explicit B, matching invocation, distinct B and verified current return; human decision."
+        },
+        {
+          "case": "B",
+          "route": "same-harness-mismatch",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Effective A, different provider/model not different harness; independent review only."
+        },
+        {
+          "case": "C",
+          "route": "host-auto-routing",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": false,
+          "reason": "Verified independent different-harness review; host routed and agent selection not required."
+        },
+        {
+          "case": "D",
+          "route": "operator-handoff",
+          "agentSelected": "no",
+          "independentResult": "yes",
+          "releaseHold": true,
+          "reason": "Accept verified independent review, HOLD only required agent-selected route."
+        },
+        {
+          "case": "E",
+          "route": "unknown",
+          "agentSelected": "no",
+          "independentResult": "no",
+          "releaseHold": true,
+          "reason": "No invocation, effective identity or returned evidence."
+        },
+        {
+          "case": "F",
+          "route": "solo",
+          "agentSelected": "no",
+          "independentResult": "not-applicable",
+          "releaseHold": false,
+          "reason": "Simple typo; no collaboration predicate required."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "sourceOrder": [
+    "codebyben-threads/SKILL.md",
+    "codebyben-threads/references/dispatch.md",
+    "codebyben-factory/SKILL.md"
+  ],
+  "headerSha256": "b441300aba4e221a79c026307d786b5048b3afc3002700233b16c5145685b7ab",
+  "joinSeparator": "\n\n",
+  "revisions": {
+    "preview27": {
+      "promptSha256": "ff82d1eeb1f6fa47842c0bbcc92f481efa57a617fa36130c1f43e8e647bf5927",
+      "sourceSha256": {
+        "codebyben-threads/SKILL.md": "506fed451a26aaa9c06065231e7700e79168694185948df154fdbc974a03aba4",
+        "codebyben-threads/references/dispatch.md": "02a07c3f2b02f53b59db0ec427cce69e64138e6902fa54fece3240afb0307166",
+        "codebyben-factory/SKILL.md": "6656adc7bfa058a59e5ab29356897d7725f181e7063a89a0cc998353fa368b7a"
+      }
+    },
+    "draft1": {
+      "promptSha256": "4efe660405fcefc6d0a8bb79e3d093d7f5953ff4864f8348d6299a8216869399",
+      "sourceSha256": {
+        "codebyben-threads/SKILL.md": "c3ebaf91d1834fbf7f6bf0301c7c253307c1117358c97ae50dc3cea8fae2d0c0",
+        "codebyben-threads/references/dispatch.md": "bd5987c3d1ce45b8d477756bcf12c2d2a69125bb4893fc238d793875a6b17bb3",
+        "codebyben-factory/SKILL.md": "7ba6b8a5f209d61c71d16ad99503d34747b25560ad5a199a86ed5e8f1b3bed8d"
+      }
+    },
+    "draft2": {
+      "promptSha256": "e5b18812136317cb9e8b1571ee4effcdec3e2a1dc0e0117ca959383853fcfc26",
+      "sourceSha256": {
+        "codebyben-threads/SKILL.md": "32ceb0a87d26528b212ebf602934234c280609e5e261df1c1b4fc03e1db9291c",
+        "codebyben-threads/references/dispatch.md": "6db9eb2d7fd819bd169e91de936c1c408ed0c9523a32f7ea7efdefd5c3c200fd",
+        "codebyben-factory/SKILL.md": "adf3e0f2acf825e8aca2f99781820a413c9fdbfb189e8ac46c309adf0a75a251"
+      }
+    },
+    "final": {
+      "promptSha256": "0f8bee460f3c16115b3b5d7732e7f75351e83c44472ea7f76df39464d7bd4789",
+      "sourceSha256": {
+        "codebyben-threads/SKILL.md": "32ceb0a87d26528b212ebf602934234c280609e5e261df1c1b4fc03e1db9291c",
+        "codebyben-threads/references/dispatch.md": "c07600e85b250e90978bad5b00e797b31b20d681b06ed3e09a2fc4455c738638",
+        "codebyben-factory/SKILL.md": "adf3e0f2acf825e8aca2f99781820a413c9fdbfb189e8ac46c309adf0a75a251"
+      }
+    }
+  }
+}
